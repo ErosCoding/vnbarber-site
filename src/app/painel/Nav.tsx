@@ -46,3 +46,9 @@ export default function Nav() {
     </nav>
   );
 }
+
+export function Sair({ acao }: { acao: () => Promise<void> }) {
+  const p = usePathname();
+  if (p === "/painel/entrar") return null;
+  return <form action={acao} className="p-sair"><button className="p-btn sm" style={{ width: "100%" }}>Sair</button></form>;
+}

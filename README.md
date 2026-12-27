@@ -52,7 +52,7 @@ Com isso, todo botão "Agendar" do site e do app abre essa agenda. Sem a variáv
 
 ## Plataforma (agenda própria, caixa, gestão e IA)
 
-Painel da equipe em `/painel`. Sem banco configurado, tudo roda em **modo demonstração**: um Postgres em memória (PGlite) com 4 meses de dados de exemplo, que volta ao original quando o servidor reinicia. Entrar: `dono@vnbarber.demo` / `vn-demo`.
+Painel da equipe em `/painel`. Sem banco configurado, tudo roda em **modo demonstração**: um Postgres em memória (PGlite) com 4 meses de dados de exemplo, que volta ao original quando o servidor reinicia. Para entrar, use o botão "Ver a demonstração" em `/painel/entrar`.
 
 O que tem: agenda por barbeiro (sem choque de horário, barrado no próprio banco), bloqueios, remarcação, ficha e jornada do cliente, comanda e caixa (várias formas de pagamento, fiado), comissões e holerite, Plano Gold, dashboard com projeção, DRE, estoque, metas, recompra, lembretes e confirmações no WhatsApp, assistente com IA que marca direto e NFS-e pelo Asaas.
 
