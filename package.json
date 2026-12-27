@@ -12,6 +12,7 @@
     "db:gerar": "drizzle-kit generate && node scripts/migracoes.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",

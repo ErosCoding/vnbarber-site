@@ -47,5 +47,5 @@ export async function extratoComissoes(db: Db, barbeariaId: string, de: Date, at
 export async function holerite(db: Db, barbeariaId: string, profissionalId: string, de: Date, ate: Date) {
   const p = (await db.select().from(s.profissionais).where(eq(s.profissionais.id, profissionalId)))[0];
   const l = (await extratoComissoes(db, barbeariaId, de, ate)).find((x) => x.profissionalId === profissionalId)!;
-  return { nome: p.nome, fixoCentavos: p.salarioFixoCentavos, ...l, totalCentavos: p.salarioFixoCentavos + l.comissaoCentavos };
+  return { ...l, nome: p.nome, fixoCentavos: p.salarioFixoCentavos, totalCentavos: p.salarioFixoCentavos + l.comissaoCentavos };
 }
