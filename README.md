@@ -1,0 +1,29 @@
+# VN Barber · site
+
+Site novo da VN Barber (Av. Abílio Machado, 829, Dom Bosco, BH). Next.js 16, sem banco de dados.
+
+## O que tem
+
+- Mobile primeiro, com versão desktop.
+- Agendar em 4 passos (serviço, barbeiro, dia e hora, nome). Hoje confirma pelo WhatsApp da barbearia; quando o app de agendamento (`vnbarber-app`) estiver no ar, o mesmo botão passa a gravar direto na agenda.
+- Combos em destaque, tabela completa de serviços, barbeiros, Plano Gold, galeria que passa sozinha (arrastável, para no mouse), perguntas frequentes e mapa.
+- Animações: título subindo palavra por palavra, foto do topo com parallax, poste de barbeiro girando, faixa de serviços correndo, contadores, cartão Gold com brilho, revelação ao rolar. Tudo desliga para quem pede menos movimento no celular.
+- SEO local: metadados, Open Graph, `sitemap.xml`, `robots.txt` e dados estruturados `BarberShop` + `FAQPage` (sem nota declarada pelo próprio site, que o Google ignora).
+
+## Dados
+
+Tudo que muda (preços, serviços, barbeiros, horário, endereço, fotos) fica em `src/data/vn.ts`. Os preços vieram da página da VN Barber no App Barber em 27/12/2026.
+
+Falta confirmar com o dono:
+- Bairro e CEP oficiais (o Google e o App Barber dizem Dom Bosco; o site antigo dizia Glória).
+- Valor do Plano Gold (hoje o botão leva ao WhatsApp).
+- Fotos dos barbeiros (hoje aparece a inicial de cada um).
+
+## Rodar
+
+```bash
+npm install
+npm run dev
+```
+
+Defina `NEXT_PUBLIC_SITE_URL` com o domínio final (por exemplo `https://www.seudominio.com.br`) antes de publicar, para o sitemap e os dados estruturados saírem certos.

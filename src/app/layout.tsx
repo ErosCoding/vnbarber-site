@@ -1,0 +1,83 @@
+import type { Metadata, Viewport } from "next";
+import { Anton, Inter } from "next/font/google";
+import "./globals.css";
+import { VN, SERVICOS, FAQ } from "@/data/vn";
+
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const local = `${VN.endereco.bairro}, ${VN.endereco.cidade}`;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: `VN Barber | Barbearia no ${local}`,
+  description: `Barbearia no ${VN.endereco.bairro}, BH. Corte, barba, barboterapia e Plano Gold com corte e barba ilimitados. Agende online em menos de um minuto. Nota 5,0 no Google.`,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    title: "VN Barber | A barbearia com o seu estilo",
+    description: `Corte, barba e Plano Gold no ${local}. Agende online.`,
+    images: [{ url: "/images/fachada-1.webp", width: 1260, height: 945, alt: "Fachada da VN Barber na Av. Abílio Machado" }],
+  },
+  icons: { icon: "/images/logo-simbolo.webp" },
+};
+
+export const viewport: Viewport = { themeColor: "#0b0b0b", width: "device-width", initialScale: 1 };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BarberShop",
+      "@id": `${SITE}/#barbearia`,
+      name: VN.nome,
+      url: SITE,
+      image: `${SITE}/images/fachada-1.webp`,
+      logo: `${SITE}/images/logo-simbolo.webp`,
+      telephone: "+55-31-99174-7547",
+      priceRange: "R$ 15 - R$ 1.500",
+      paymentAccepted: VN.pagamento.join(", "),
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: VN.endereco.rua,
+        addressLocality: VN.endereco.cidade,
+        addressRegion: VN.endereco.uf,
+        postalCode: VN.endereco.cep,
+        addressCountry: "BR",
+      },
+      areaServed: [VN.endereco.bairro, VN.endereco.cidade],
+      openingHoursSpecification: VN.horarios.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.spec, opens: h.abre, closes: h.fecha })),
+      sameAs: [`https://www.instagram.com/${VN.instagram}`],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Serviços",
+        itemListElement: SERVICOS.map((s) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: s.nome },
+          priceSpecification: { "@type": "PriceSpecification", price: s.preco, priceCurrency: "BRL", ...(s.aPartir ? { minPrice: s.preco } : {}) },
+        })),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+  ],
+};
+
+// Revelação ao rolar em JS puro: funciona mesmo antes do React carregar.
+const REVEAL = `(function(){var d=document.documentElement;if(!("IntersectionObserver" in window))return;d.classList.add("js");function go(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:0.08});document.querySelectorAll(".rv").forEach(function(el){io.observe(el)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="pt-BR" className={`${anton.variable} ${inter.variable}`} suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: REVEAL }} />
+        {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      </body>
+    </html>
+  );
+}
