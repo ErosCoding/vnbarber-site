@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import Carousel from "@/components/Carousel";
 import StickyCta from "@/components/StickyCta";
 import Counter from "@/components/Counter";
+import AppPromo from "@/components/AppPromo";
 import { BookingProvider, BookButton } from "@/components/Booking";
 import { BARBEIROS, FAQ, SERVICOS, VN, brl, waLink } from "@/data/vn";
 
@@ -175,6 +176,8 @@ export default function Home() {
             <figure className="rv bento__c"><Image src="/images/interior-2.webp" alt="Balcão de produtos na entrada da barbearia" fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} /></figure>
           </div>
         </section>
+
+        <AppPromo />
 
         {/* FAQ */}
         <section className="band" style={{ background: "#0f0f0f", borderBlock: "1px solid var(--line)" }}>

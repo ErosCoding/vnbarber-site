@@ -10,6 +10,7 @@ const LINKS = [
   ["#gold", "Plano Gold"],
   ["#resultados", "Resultados"],
   ["#onde", "Onde fica"],
+  ["#app", "App"],
 ];
 
 export default function Header() {

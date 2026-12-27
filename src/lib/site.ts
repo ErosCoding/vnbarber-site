@@ -1,0 +1,4 @@
+// Endereço público do site: domínio próprio (NEXT_PUBLIC_SITE_URL) ou o endereço de produção da Vercel.
+export const SITE =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");

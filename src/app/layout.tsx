@@ -6,7 +6,7 @@ import { VN, SERVICOS, FAQ } from "@/data/vn";
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE } from "@/lib/site";
 const local = `${VN.endereco.bairro}, ${VN.endereco.cidade}`;
 
 export const metadata: Metadata = {
@@ -21,10 +21,11 @@ export const metadata: Metadata = {
     description: `Corte, barba e Plano Gold no ${local}. Agende online.`,
     images: [{ url: "/images/fachada-1.webp", width: 1260, height: 945, alt: "Fachada da VN Barber na Av. Abílio Machado" }],
   },
-  icons: { icon: "/images/logo-simbolo.webp" },
+  icons: { icon: "/images/logo-simbolo.webp", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "VN Barber", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0b0b0b", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,6 +68,9 @@ const jsonLd = {
   ],
 };
 
+// Guarda o convite de instalação do Chrome e registra o service worker.
+const PWA = `window.__vnPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__vnPrompt=e;window.dispatchEvent(new Event("vn:prompt"))});if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}`;
+
 // Revelação ao rolar em JS puro: funciona mesmo antes do React carregar.
 const REVEAL = `(function(){var d=document.documentElement;if(!("IntersectionObserver" in window))return;d.classList.add("js");function go(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:0.08});document.querySelectorAll(".rv").forEach(function(el){io.observe(el)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();`;
 
@@ -74,7 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-BR" className={`${anton.variable} ${inter.variable}`} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: REVEAL }} />
+        <script dangerouslySetInnerHTML={{ __html: PWA + REVEAL }} />
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </body>
