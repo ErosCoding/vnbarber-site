@@ -89,3 +89,4 @@ details.p-card[open] > summary { margin-bottom: 14px; }
   .ag { grid-template-columns: 44px repeat(var(--cols), minmax(150px, 1fr)); max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

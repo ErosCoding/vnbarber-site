@@ -6,6 +6,7 @@ import { exigirEquipe } from "@/server/painel/sessao";
 import { catalogo, reais } from "@/server/painel/catalogo";
 import { saldoCliente } from "@/server/caixa/comandas";
 import { adicionar, fechar, remover } from "../../acoes-caixa";
+import { nota } from "../../acoes-gestao";
 
 export const instant = false;
 const FORMAS: [string, string][] = [["pix", "Pix"], ["dinheiro", "Dinheiro"], ["debito", "Débito"], ["credito", "Crédito"], ["fiado", "Na conta (fiado)"]];
@@ -23,6 +24,7 @@ export default async function Comanda({ params, searchParams }: { params: Promis
   const cat = await catalogo(db, sessao.barbeariaId);
   const saldo = cli ? await saldoCliente(db, cli.id) : 0;
   const aberta = c.status === "aberta";
+  const notaFeita = await db.query.notas.findFirst({ where: eq(s.notas.comandaId, id) });
   const total = c.totalCentavos - c.descontoCentavos;
   const v = (x: number) => (x / 100).toFixed(2).replace(".", ",");
 
@@ -89,6 +91,9 @@ export default async function Comanda({ params, searchParams }: { params: Promis
             {pgs.map((p) => <tr key={p.id}><td>{FORMAS.find(([k]) => k === p.forma)?.[1] ?? p.forma}{p.status === "pendente" ? " (em aberto)" : ""}</td><td className="n">{reais(p.valorCentavos)}</td></tr>)}
             {!pgs.length && <tr><td>Coberta pelo Plano Gold.</td></tr>}
           </tbody></table>
+          {cli && total > 0 && sessao.papel !== "barbeiro" && (
+            <form action={nota} style={{ marginTop: 12 }}><input type="hidden" name="comanda" value={id} /><button className="p-btn sm">{notaFeita ? `Nota fiscal: ${notaFeita.status}` : "Emitir nota fiscal (NFS-e)"}</button></form>
+          )}
         </div>
       )}
     </div>

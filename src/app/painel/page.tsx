@@ -3,7 +3,7 @@ import { exigirEquipe } from "@/server/painel/sessao";
 import { agendaDoDia } from "@/server/agenda/agendamentos";
 import { filtroProfissional } from "@/server/auth/equipe";
 import { catalogo, diaExtenso, reais0 } from "@/server/painel/catalogo";
-import { hojeLocal, minutos, somarDias, utcParaLocal } from "@/server/agenda/tempo";
+import { diaUtil, hojeLocal, minutos, somarDias, utcParaLocal } from "@/server/agenda/tempo";
 import { bloquear, novoAgendamento } from "./acoes";
 
 export const instant = false;
@@ -13,7 +13,10 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
   const { db, sessao } = await exigirEquipe();
   const sp = await searchParams;
   const hoje = hojeLocal();
-  const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.dia ?? "") ? sp.dia! : hoje;
+  // Domingo ou feriado: abre no próximo dia de funcionamento.
+  let aberto = hoje;
+  while (!diaUtil(aberto)) aberto = somarDias(aberto, 1);
+  const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.dia ?? "") ? sp.dia! : aberto;
   const cols = await agendaDoDia(db, sessao.barbeariaId, dia, filtroProfissional(sessao));
   const cat = await catalogo(db, sessao.barbeariaId);
   const total = cols.reduce((t, c) => t + c.itens.length, 0);
@@ -28,7 +31,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
       <div className="p-topo">
         <div>
           <h1 className="p-h1">Agenda</h1>
-          <p className="p-sub">{total} {total === 1 ? "horário" : "horários"} · {reais0(valor)} previstos</p>
+          <p className="p-sub">{!diaUtil(dia) ? "A VN não abre nesse dia. " : !sp.dia && aberto !== hoje ? "Hoje a VN está fechada; esta é a agenda do próximo dia. " : ""}{total} {total === 1 ? "horário" : "horários"} · {reais0(valor)} previstos</p>
         </div>
         <div className="ag-nav">
           <Link className="p-btn sm" href={`/painel?dia=${somarDias(dia, -1)}`} aria-label="Dia anterior">‹</Link>

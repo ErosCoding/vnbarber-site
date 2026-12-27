@@ -49,3 +49,26 @@ Se a VN usar o Farol da Barbearia (ou outro sistema) para a agenda, defina na Ve
 - `NEXT_PUBLIC_AGENDA_NOME`: como chamar a agenda nos textos (padrão: "agenda online")
 
 Com isso, todo botão "Agendar" do site e do app abre essa agenda. Sem a variável, vale o fluxo próprio com confirmação no WhatsApp.
+
+## Plataforma (agenda própria, caixa, gestão e IA)
+
+Painel da equipe em `/painel`. Sem banco configurado, tudo roda em **modo demonstração**: um Postgres em memória (PGlite) com 4 meses de dados de exemplo, que volta ao original quando o servidor reinicia. Entrar: `dono@vnbarber.demo` / `vn-demo`.
+
+O que tem: agenda por barbeiro (sem choque de horário, barrado no próprio banco), bloqueios, remarcação, ficha e jornada do cliente, comanda e caixa (várias formas de pagamento, fiado), comissões e holerite, Plano Gold, dashboard com projeção, DRE, estoque, metas, recompra, lembretes e confirmações no WhatsApp, assistente com IA que marca direto e NFS-e pelo Asaas.
+
+### Variáveis de ambiente
+
+| Variável | Para quê |
+|---|---|
+| `DATABASE_URL` | Postgres de verdade (Supabase, Neon...). Sem ela, modo demonstração. |
+| `MIGRAR_AO_INICIAR=1` | Cria as tabelas no primeiro acesso (ou rode as migrações de `drizzle/`). |
+| `SESSAO_SEGREDO` | Obrigatória com banco de verdade (32+ caracteres). |
+| `NEXT_PUBLIC_AGENDA_API=1` | Site e app passam a marcar direto no banco (sem ela, seguem com a agenda no aparelho + WhatsApp). |
+| `NEXT_PUBLIC_PIX=1` | Libera o Pix antecipado no agendamento. |
+| `ASAAS_API_KEY`, `ASAAS_AMBIENTE=producao`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_SINAL_PCT` | Cobranças, Plano Gold e webhook (`/api/asaas/webhook`). |
+| `ASAAS_NFSE_SERVICO_CODIGO`, `ASAAS_NFSE_SERVICO_NOME`, `ASAAS_NFSE_ISS` | Nota fiscal de serviço. |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | WhatsApp oficial da Meta (envio e webhook `/api/whatsapp/webhook`). Sem elas, as mensagens ficam registradas como "não enviada". |
+| `ANTHROPIC_API_KEY` | Assistente com IA no WhatsApp (Claude Opus 5.6). |
+| `CRON_SECRET`, `RECOMPRA_AUTOMATICA=1` | Crons de lembrete e de recompra (`vercel.json`). |
+
+Testes: `npm test` (Vitest, com Postgres em memória). Plano de execução em `docs/superpowers/plans/`.

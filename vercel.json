@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/lembretes?janela=780", "schedule": "0 10 * * 1-6" },
+    { "path": "/api/cron/recompra", "schedule": "0 13 * * 1-5" }
+  ]
+}
