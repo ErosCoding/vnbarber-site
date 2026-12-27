@@ -16,14 +16,14 @@ const centavos = (v: string) => Math.round(Number(v.replace(/\./g, "").replace("
 const ir = (url: string, chave: "erro" | "ok", msg: string) => redirect(`${url}?${chave}=${encodeURIComponent(msg)}`);
 
 async function minhaComanda(id: string) {
-  const ctx = await exigirEquipe();
+  const ctx = await exigirEquipe({ escrita: true });
   const c = await ctx.db.query.comandas.findFirst({ where: and(eq(s.comandas.id, id), eq(s.comandas.barbeariaId, ctx.sessao.barbeariaId)) });
   if (!c) redirect("/painel/caixa");
   return { ...ctx, comanda: c };
 }
 
 export async function novaVenda(f: FormData) {
-  const { db, sessao } = await exigirEquipe();
+  const { db, sessao } = await exigirEquipe({ escrita: true });
   const nome = txt(f, "nome"), tel = txt(f, "telefone");
   const cliente = tel ? await obterOuCriarCliente(db, sessao.barbeariaId, { nome: nome || "Cliente", telefone: tel }) : null;
   const c = await abrirComanda(db, { barbeariaId: sessao.barbeariaId, clienteId: cliente?.id ?? null, profissionalId: sessao.profissionalId ?? (txt(f, "profissional") || null) });
@@ -65,7 +65,7 @@ export async function fechar(f: FormData) {
 }
 
 export async function quitar(f: FormData) {
-  const { db, sessao } = await exigirEquipe();
+  const { db, sessao } = await exigirEquipe({ escrita: true });
   const cliente = txt(f, "cliente");
   const c = await db.query.clientes.findFirst({ where: and(eq(s.clientes.id, cliente), eq(s.clientes.barbeariaId, sessao.barbeariaId)) });
   if (!c) redirect("/painel/clientes");
@@ -74,7 +74,7 @@ export async function quitar(f: FormData) {
 }
 
 export async function assinarGold(f: FormData) {
-  const { db, sessao } = await exigirEquipe({ gestao: true });
+  const { db, sessao } = await exigirEquipe({ gestao: true, escrita: true });
   const cliente = txt(f, "cliente");
   try {
     const r = await assinarPlano(db, { barbeariaId: sessao.barbeariaId, clienteId: cliente, planoId: txt(f, "plano") });

@@ -8,7 +8,7 @@ import { salvarPlano } from "../acoes-gestao";
 export const instant = false;
 const ST: Record<string, string> = { ativa: "Em dia", inadimplente: "Atrasado", pendente: "Esperando 1º pagamento", cancelada: "Cancelada" };
 
-export default async function Planos({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
+export default async function Planos({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { db, sessao } = await exigirEquipe({ gestao: true });
   const sp = await searchParams;
   const [plano] = await db.select().from(s.planos).where(eq(s.planos.barbeariaId, sessao.barbeariaId)).limit(1);
@@ -19,6 +19,7 @@ export default async function Planos({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <div className="p-topo"><div><h1 className="p-h1">Plano Gold</h1><p className="p-sub">Assinatura mensal cobrada pelo Asaas. Assinante atrasado volta a pagar avulso no caixa.</p></div></div>
+      {sp.erro && <p className="p-erro" role="alert" style={{ marginBottom: 14 }}>{sp.erro}</p>}
       {sp.ok && <p className="p-ok" role="status" style={{ marginBottom: 14 }}>{sp.ok}</p>}
       <div className="p-kpis" style={{ marginBottom: 14 }}>
         <div className="p-card p-kpi"><strong>{ativas}</strong><span>assinantes em dia</span></div>

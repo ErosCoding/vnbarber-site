@@ -10,10 +10,11 @@ import { novaVenda } from "../acoes-caixa";
 export const instant = false;
 const FORMA: Record<string, string> = { dinheiro: "Dinheiro", pix: "Pix", credito: "Crédito", debito: "Débito", asaas: "Asaas (on-line)" };
 
-export default async function Caixa({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {
+export default async function Caixa({ searchParams }: { searchParams: Promise<{ dia?: string; erro?: string }> }) {
   const { db, sessao } = await exigirEquipe();
   const hoje = hojeLocal();
-  const dia = (await searchParams).dia ?? hoje;
+  const sp = await searchParams;
+  const dia = sp.dia ?? hoje;
   const r = await resumoCaixa(db, sessao.barbeariaId, dia);
   const ini = localParaUtc(dia, "00:00"), fim = localParaUtc(somarDias(dia, 1), "00:00");
   const cmds = await db.select({ c: s.comandas, cli: s.clientes.nome }).from(s.comandas).leftJoin(s.clientes, eq(s.clientes.id, s.comandas.clienteId))
@@ -30,6 +31,7 @@ export default async function Caixa({ searchParams }: { searchParams: Promise<{ 
           <Link className="p-btn sm" href={`/painel/caixa?dia=${somarDias(dia, 1)}`} aria-label="Próximo dia">›</Link>
         </div>
       </div>
+      {sp.erro && <p className="p-erro" role="alert" style={{ marginBottom: 14 }}>{sp.erro}</p>}
       <div className="p-kpis" style={{ marginBottom: 14 }}>
         <div className="p-card p-kpi"><strong>{reais(r.recebidoCentavos)}</strong><span>entrou no caixa</span></div>
         <div className="p-card p-kpi"><strong>{r.comandas}</strong><span>comandas fechadas</span></div>

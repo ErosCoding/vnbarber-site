@@ -42,7 +42,7 @@ export async function seedDemo(db: Db, vn: IdsVN, agora: Date) {
   // Clientes: ritmo de volta, barbeiro preferido e alguns que pararam de vir.
   const perfis = Array.from({ length: 440 }, (_, i) => ({
     nome: `${NOMES[i % NOMES.length]} ${SOBRE[(i * 7 + Math.floor(i / NOMES.length)) % SOBRE.length]}`,
-    telefone: `553198${String(1000000 + i * 7919).slice(-7)}`,
+    telefone: `55009${String(10000000 + i * 7919).slice(-8)}`, // DDD 00 não existe: nenhum número de verdade
     ritmo: 14 + Math.floor(r() * 24),
     pro: pick(pros).id,
     parou: i % 15 === 4 ? 45 + Math.floor(r() * 25) : 0,

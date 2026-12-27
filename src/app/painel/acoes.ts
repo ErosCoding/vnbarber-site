@@ -28,7 +28,7 @@ export async function sair() {
 }
 
 export async function novoAgendamento(f: FormData) {
-  const { db, sessao } = await exigirEquipe();
+  const { db, sessao } = await exigirEquipe({ escrita: true });
   const dia = txt(f, "dia");
   const pro = filtroProfissional(sessao) ?? (txt(f, "profissional") || null);
   try {
@@ -46,7 +46,7 @@ export async function novoAgendamento(f: FormData) {
 }
 
 export async function bloquear(f: FormData) {
-  const { db, sessao } = await exigirEquipe();
+  const { db, sessao } = await exigirEquipe({ escrita: true });
   const dia = txt(f, "dia");
   const pro = filtroProfissional(sessao) ?? (txt(f, "profissional") || null);
   if (txt(f, "ate") <= txt(f, "de")) volta(`/painel?dia=${dia}`, "O fim do bloqueio tem de ser depois do começo.");
@@ -55,7 +55,7 @@ export async function bloquear(f: FormData) {
 }
 
 export async function status(f: FormData) {
-  const { db, sessao } = await exigirEquipe();
+  const { db, sessao } = await exigirEquipe({ escrita: true });
   const id = txt(f, "id");
   const st = txt(f, "status") as StatusAgendamento;
   if (!STATUS_AGENDAMENTO.includes(st)) return;
@@ -70,7 +70,7 @@ export async function status(f: FormData) {
 }
 
 export async function remarcar(f: FormData) {
-  const { db } = await exigirEquipe();
+  const { db } = await exigirEquipe({ escrita: true });
   const id = txt(f, "id");
   try {
     await remarcarAgendamento(db, { id, dia: txt(f, "dia"), hora: txt(f, "hora"), profissionalId: txt(f, "profissional") || null });
