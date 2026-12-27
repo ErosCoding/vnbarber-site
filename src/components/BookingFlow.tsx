@@ -36,6 +36,7 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
   const [dias, setDias] = useState<Date[]>([]);
   const [feito, setFeito] = useState<(Agendamento & { pixLink?: string }) | null>(null);
   const [tel, setTel] = useState("");
+  const [cpf, setCpf] = useState("");
   const [horasApi, setHorasApi] = useState<string[] | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
@@ -60,7 +61,7 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
     return t;
   }, [d, hora]);
   const telOk = tel.replace(/\D/g, "").length >= 10;
-  const pode = [escolhidos.length > 0, !!barbeiro, !!hora, nome.trim().length > 1 && (!API_LIGADA || telOk) && !enviando][passo];
+  const pode = [escolhidos.length > 0, !!barbeiro, !!hora, nome.trim().length > 1 && (!API_LIGADA || telOk) && (pag !== "pix" || cpf.replace(/\D/g, "").length === 11) && !enviando][passo];
   const chaveHoras = API_LIGADA && d && barbeiro ? `${diaIso(d)}|${sel.join(",")}|${barbeiro}` : "";
   useEffect(() => {
     if (!chaveHoras) return;
@@ -81,7 +82,7 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
     setEnviando(true);
     setErro("");
     try {
-      const r = await apiAgendar({ servicos: sel, barbeiro, dia: diaIso(d), hora, nome: nome.trim(), telefone: tel, origem, pagamento: pag });
+      const r = await apiAgendar({ servicos: sel, barbeiro, dia: diaIso(d), hora, nome: nome.trim(), telefone: tel, origem, pagamento: pag, cpf: pag === "pix" ? cpf.replace(/\D/g, "") : undefined });
       salvarPerfil({ nome: nome.trim(), telefone: tel });
       const a = salvar({ servicos: sel, barbeiro, inicio: r.inicio, minutos, total, nome: nome.trim(), pagamento: pag, origem });
       setFeito({ ...a, pixLink: r.pix?.link });
@@ -215,6 +216,13 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
                 ? <Opcao on={pag === "pix"} onClick={() => setPag("pix")} titulo="Sinal no Pix" sub="Pague um sinal agora e garanta o horário" />
                 : <Opcao on={false} disabled titulo="Pix antecipado" sub="Em breve: pague antes e garanta o horário" tag="Em breve" />}
             </fieldset>
+            {pag === "pix" && (
+              <>
+                <label htmlFor="bk-cpf" style={{ fontWeight: 600 }}>CPF (o Asaas pede para gerar o Pix)</label>
+                <input id="bk-cpf" inputMode="numeric" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00"
+                  style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+              </>
+            )}
             {erro && <p role="alert" style={{ color: "#ffb4a8", margin: 0 }}>{erro}</p>}
           </div>
         )}

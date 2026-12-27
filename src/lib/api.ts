@@ -15,7 +15,7 @@ export const apiHorarios = (dia: string, servicos: string[], barbeiro: string) =
   chamar<{ horarios: string[] }>(`/api/disponibilidade?dia=${dia}&servicos=${servicos.join(",")}&barbeiro=${barbeiro}`).then((r) => r.horarios);
 
 export type Criado = { id: string; inicio: string; fim: string; barbeiro: string; total: number; pix: { link: string; valorCentavos: number } | null };
-export const apiAgendar = (p: { servicos: string[]; barbeiro: string; dia: string; hora: string; nome: string; telefone: string; origem: "site" | "app"; pagamento: "local" | "pix" }) =>
+export const apiAgendar = (p: { servicos: string[]; barbeiro: string; dia: string; hora: string; nome: string; telefone: string; origem: "site" | "app"; pagamento: "local" | "pix"; cpf?: string }) =>
   chamar<Criado>("/api/agendamentos", { method: "POST", body: JSON.stringify(p) });
 
 export type Meus = {

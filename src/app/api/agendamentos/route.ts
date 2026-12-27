@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { eq } from "drizzle-orm";
+import { clientes } from "@/server/db/schema";
 import { contexto, idsPorSlug, json } from "@/server/publico";
 import { criarAgendamento, ErroAgenda } from "@/server/agenda/agendamentos";
 import { telefoneValido } from "@/server/clientes/clientes";
@@ -15,6 +17,7 @@ const Pedido = z.object({
   telefone: z.string().refine(telefoneValido, "Telefone inválido."),
   origem: z.enum(["site", "app"]).default("site"),
   pagamento: z.enum(["local", "pix"]).default("local"),
+  cpf: z.string().regex(/^\d{11}$/).optional(),
 });
 
 export async function POST(req: Request) {
@@ -25,6 +28,7 @@ export async function POST(req: Request) {
   try {
     const a = await criarAgendamento(db, { barbeariaId, servicoIds, profissionalId, dia: p.data.dia, hora: p.data.hora, cliente: { nome: p.data.nome, telefone: p.data.telefone }, origem: p.data.origem });
     await provedorWhatsApp().enviar(db, { barbeariaId, telefone: a.cliente.telefone, tipo: "confirmacao", refId: a.id, texto: textoConfirmacao({ nome: p.data.nome, servicos: a.servicos.map((x) => x.nome).join(" + "), barbeiro: a.profissionalNome, inicio: a.inicio }) });
+    if (p.data.cpf) await db.update(clientes).set({ cpf: p.data.cpf }).where(eq(clientes.id, a.clienteId));
     const pix = p.data.pagamento === "pix" ? await cobrarSinal(db, a.id).catch(() => null) : null;
     return json({ id: a.id, inicio: a.inicio.toISOString(), fim: a.fim.toISOString(), barbeiro: a.profissionalNome, total: a.valorCentavos, pix }, 201);
   } catch (e) {
