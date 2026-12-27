@@ -71,3 +71,9 @@ export const FAQ = [
 
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 export const waLink = (texto: string) => `https://wa.me/${VN.whatsapp}?text=${encodeURIComponent(texto)}`;
+
+// Agenda externa (ex.: o link público da VN no Farol da Barbearia).
+// Com NEXT_PUBLIC_AGENDA_URL definido, todo botão de agendar do site e do app abre essa agenda.
+// Sem ele, o site usa o fluxo próprio de 4 passos com confirmação no WhatsApp.
+export const AGENDA_URL = process.env.NEXT_PUBLIC_AGENDA_URL || "";
+export const AGENDA_NOME = process.env.NEXT_PUBLIC_AGENDA_NOME || "agenda online";

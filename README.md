@@ -40,3 +40,12 @@ Mora em `/app`, no mesmo domínio do site, e instala na tela inicial do celular 
 Site e app dividem a mesma agenda (`src/lib/agenda.ts`). Hoje ela fica salva no aparelho e a
 confirmação vai pelo WhatsApp; com Supabase e Asaas, só esse arquivo muda. A agenda pula domingos
 e feriados nacionais e de BH (confirmar a lista com a barbearia).
+
+## Agenda externa (Farol da Barbearia)
+
+Se a VN usar o Farol da Barbearia (ou outro sistema) para a agenda, defina na Vercel:
+
+- `NEXT_PUBLIC_AGENDA_URL`: o link público de agendamento da VN
+- `NEXT_PUBLIC_AGENDA_NOME`: como chamar a agenda nos textos (padrão: "agenda online")
+
+Com isso, todo botão "Agendar" do site e do app abre essa agenda. Sem a variável, vale o fluxo próprio com confirmação no WhatsApp.

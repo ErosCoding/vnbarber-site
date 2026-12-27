@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { baixarIcs } from "@/components/BookingFlow";
 import { useAgenda } from "@/components/useAgenda";
-import { brl } from "@/data/vn";
+import { AGENDA_NOME, AGENDA_URL, brl } from "@/data/vn";
 import { type Agendamento, cancelar, linkWhats, mensagemCancelar, nomeBarbeiro, nomeServicos, quandoTexto, resumo } from "@/lib/agenda";
 
 export default function Horarios() {
@@ -25,7 +25,14 @@ export default function Horarios() {
         ))}
       </div>
 
-      {r && itens.length === 0 && (
+      {AGENDA_URL && (
+        <a className="app-card" href={AGENDA_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <span><strong style={{ display: "block" }}>Seus horários ficam na {AGENDA_NOME}</strong><span style={{ fontSize: 14, color: "var(--mute)" }}>Lá você vê, remarca e cancela.</span></span>
+          <span className="btn btn-y" style={{ minHeight: 42, padding: "0 16px", fontSize: 14 }}>Abrir</span>
+        </a>
+      )}
+
+      {!AGENDA_URL && r && itens.length === 0 && (
         <div className="app-card" style={{ textAlign: "center", padding: 28 }}>
           <p style={{ margin: "0 0 14px", color: "var(--mute)" }}>{aba === "proximos" ? "Nenhum horário marcado." : "Seus cortes aparecem aqui depois da visita."}</p>
           <Link href="/app/agendar" className="btn btn-y">Agendar agora</Link>

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import BookingFlow from "./BookingFlow";
+import { AGENDA_URL } from "@/data/vn";
 
 type Ctx = { open: (servico?: string, barbeiro?: string) => void };
 const BookingCtx = createContext<Ctx>({ open: () => {} });
@@ -10,7 +11,13 @@ export const useBooking = () => useContext(BookingCtx);
 export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [estado, setEstado] = useState<{ servico?: string; barbeiro?: string; n: number } | null>(null);
   const fecharRef = useRef<HTMLButtonElement>(null);
-  const open = useCallback((servico?: string, barbeiro?: string) => setEstado({ servico, barbeiro, n: Date.now() }), []);
+  const open = useCallback((servico?: string, barbeiro?: string) => {
+    if (AGENDA_URL) {
+      window.open(AGENDA_URL, "_blank", "noopener");
+      return;
+    }
+    setEstado({ servico, barbeiro, n: Date.now() });
+  }, []);
   const fechar = useCallback(() => setEstado(null), []);
 
   useEffect(() => {
