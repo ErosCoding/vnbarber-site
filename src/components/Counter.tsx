@@ -16,7 +16,7 @@ export default function Counter({ to, decimals = 0, prefix = "", suffix = "" }: 
       io.disconnect();
       const t0 = performance.now();
       const step = (t: number) => {
-        const p = Math.min(1, (t - t0) / 1400);
+        const p = Math.max(0, Math.min(1, (t - t0) / 1400));
         setV(to * (1 - Math.pow(1 - p, 3)));
         if (p < 1) raf = requestAnimationFrame(step);
       };
