@@ -23,12 +23,29 @@ export type Agendamento = {
 
 export type Perfil = { nome: string; telefone: string };
 
+// Feriados nacionais e de Belo Horizonte em que a barbearia fecha (confirmar com o dono).
+const FIXOS = ["01-01", "04-21", "05-01", "08-15", "09-07", "10-12", "11-02", "11-15", "11-20", "12-08", "12-25"];
+function pascoa(ano: number) {
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(ano, mes - 1, dia, 12);
+}
+export function feriado(d: Date) {
+  const md = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (FIXOS.includes(md)) return true;
+  const p = pascoa(d.getFullYear()).getTime();
+  const dif = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() - p) / 86400000);
+  return dif === -48 || dif === -47 || dif === -2 || dif === 60; // carnaval, sexta santa, corpus christi
+}
+
 export function proximosDias(n: number) {
   const out: Date[] = [];
   const d = new Date();
   d.setHours(12, 0, 0, 0);
   while (out.length < n) {
-    if (d.getDay() !== 0) out.push(new Date(d));
+    if (d.getDay() !== 0 && !feriado(d)) out.push(new Date(d));
     d.setDate(d.getDate() + 1);
   }
   return out;
