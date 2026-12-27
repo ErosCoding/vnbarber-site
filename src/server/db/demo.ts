@@ -86,7 +86,7 @@ export async function seedDemo(db: Db, vn: IdsVN, agora: Date) {
           const futuro = i0.getTime() > agora.getTime();
           const status: s.StatusAgendamento = passado ? (r() < 0.04 ? "faltou" : "concluido") : futuro ? (r() < 0.4 ? "confirmado" : "agendado") : "chegou";
           ags.push({
-            barbeariaId, profissionalId: pro, clienteId: c.id, inicio: i0, fim: new Date(i0.getTime() + dur * 60000), status,
+            id: idFixo(8, ags.length + 1), barbeariaId, profissionalId: pro, clienteId: c.id, inicio: i0, fim: new Date(i0.getTime() + dur * 60000), status,
             origem: pick(["painel", "painel", "painel", "site", "site", "app", "ia"]), valorCentavos: lista.reduce((t, x) => t + x.precoCentavos, 0),
             criadoEm: new Date(i0.getTime() - (1 + Math.floor(r() * 6)) * 86400000), lembreteEm: passado ? new Date(i0.getTime() - 7200000) : null,
             _sv: lista, _cli: ci, _passado: passado,
@@ -125,7 +125,7 @@ export async function seedDemo(db: Db, vn: IdsVN, agora: Date) {
     const linhas = parte.map((a, j) => {
       const coberto = goldIds.has(a.clienteId);
       const servs = a._sv.reduce((t, x) => t + (coberto && plano.servicoIds.includes(x.id) ? 0 : x.precoCentavos), 0);
-      return { barbeariaId, agendamentoId: a.id, clienteId: a.clienteId, profissionalId: a.profissionalId, status: "fechada" as const, totalCentavos: servs + (extras[j]?.precoCentavos ?? 0), abertaEm: a.inicio, fechadaEm: a.fim };
+      return { id: idFixo(9, i + j + 1), barbeariaId, agendamentoId: a.id, clienteId: a.clienteId, profissionalId: a.profissionalId, status: "fechada" as const, totalCentavos: servs + (extras[j]?.precoCentavos ?? 0), abertaEm: a.inicio, fechadaEm: a.fim };
     });
     const cmds = await db.insert(s.comandas).values(linhas).returning();
     await db.insert(s.itensComanda).values(parte.flatMap((a, j) => {
