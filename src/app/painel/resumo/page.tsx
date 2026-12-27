@@ -18,7 +18,6 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
   const [ind, estoque, contas, sumindo] = await Promise.all([indicadores(db, sessao.barbeariaId, mes, hoje), alertasEstoque(db, sessao.barbeariaId), contasAbertas(db, sessao.barbeariaId), clientesSumindo(db, sessao.barbeariaId)]);
   const maxDia = Math.max(1, ...ind.porDia.map((d) => d.v));
   const maxPro = Math.max(1, ...ind.porProfissional.map((d) => d.v));
-  const vencendo = contas.filter((c) => c.vencimento && c.vencimento <= hoje.slice(0, 8) + "31");
   const totalOrigem = ind.origem.reduce((t, [, n]) => t + n, 0) || 1;
 
   return (
@@ -69,7 +68,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<{
           <b>Pede atenção</b>
           <Link href="/painel/recompra" className="p-btn" style={{ justifyContent: "space-between" }}>Clientes sumindo <span className="p-chip faltou">{sumindo.length}</span></Link>
           <Link href="/painel/estoque" className="p-btn" style={{ justifyContent: "space-between" }}>Estoque baixo <span className="p-chip faltou">{estoque.length}</span></Link>
-          <Link href="/painel/financeiro" className="p-btn" style={{ justifyContent: "space-between" }}>Contas a pagar este mês <span className="p-chip agendado">{vencendo.length}</span></Link>
+          <Link href="/painel/financeiro" className="p-btn" style={{ justifyContent: "space-between" }}>Contas em aberto <span className="p-chip agendado">{contas.length}</span></Link>
         </div>
       </div>
     </>

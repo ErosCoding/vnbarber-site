@@ -49,7 +49,7 @@ export async function seedDemo(db: Db, vn: IdsVN, agora: Date) {
     gold: i < 7,
     pacote: pick(["corte", "corte", "corte", "corte-barba", "corte-barba", "completo", "barba"]),
   }));
-  const clientes = await db.insert(s.clientes).values(perfis.map((p, i) => ({ id: idFixo(7, i + 1), barbeariaId, nome: p.nome, telefone: p.telefone, criadoEm: new Date(agora.getTime() - (130 - Math.floor(r() * 100)) * 86400000) }))).returning();
+  const clientes = await db.insert(s.clientes).values(perfis.map((p, i) => ({ id: idFixo(7, i + 1), barbeariaId, nome: p.nome, telefone: p.telefone, criadoEm: new Date(agora.getTime() - Math.floor(r() * 130) * 86400000) }))).returning();
 
   // Ocupação por barbeiro e dia, em blocos de 30 min.
   const ocupado = new Map<string, Set<number>>();
@@ -155,6 +155,9 @@ export async function seedDemo(db: Db, vn: IdsVN, agora: Date) {
       desp.push({ barbeariaId, tipo: "despesa", categoria: cat, descricao: `${desc} (${m.slice(5)}/${m.slice(0, 4)})`, valorCentavos: v, competencia: dia, vencimento: dia, pagoEm: atual && dia > hoje ? null : dia });
     }
   }
+  const prox = mesDe(somarDias(`${mesDe(hoje)}-28`, 7));
+  desp.push({ barbeariaId, tipo: "despesa", categoria: "Aluguel", descricao: `Aluguel da loja (${prox.slice(5)}/${prox.slice(0, 4)})`, valorCentavos: 350000, competencia: `${prox}-05`, vencimento: `${prox}-05`, pagoEm: null });
+  desp.push({ barbeariaId, tipo: "despesa", categoria: "Compra de produtos", descricao: "Fornecedor de pomadas e óleos", valorCentavos: 86000, competencia: hoje, vencimento: somarDias(hoje, 3), pagoEm: null });
   await db.insert(s.lancamentos).values(desp);
   const mes = mesDe(hoje);
   await db.insert(s.metas).values([
