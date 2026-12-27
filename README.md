@@ -27,3 +27,16 @@ npm run dev
 ```
 
 Defina `NEXT_PUBLIC_SITE_URL` com o domínio final (por exemplo `https://www.seudominio.com.br`) antes de publicar, para o sitemap e os dados estruturados saírem certos.
+
+## App (web app instalável)
+
+Mora em `/app`, no mesmo domínio do site, e instala na tela inicial do celular (manifest + service worker).
+
+- `/app`: próximo horário, serviços mais pedidos, Plano Gold e convite para instalar
+- `/app/agendar`: o mesmo fluxo de 4 passos do site, em tela cheia
+- `/app/horarios`: próximos e anteriores, salvar na agenda (.ics), cancelar avisando no WhatsApp
+- `/app/perfil`: nome, WhatsApp, visitas, intervalo entre cortes e quanto já gastou
+
+Site e app dividem a mesma agenda (`src/lib/agenda.ts`). Hoje ela fica salva no aparelho e a
+confirmação vai pelo WhatsApp; com Supabase e Asaas, só esse arquivo muda. A agenda pula domingos
+e feriados nacionais e de BH (confirmar a lista com a barbearia).
