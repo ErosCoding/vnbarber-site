@@ -42,7 +42,7 @@ export default function AppPromo() {
             </div>
             <div style={{ background: "var(--y)", color: "#0b0b0b", borderRadius: 18, padding: 14 }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, opacity: 0.7 }}>Seu próximo horário</p>
-              <p className="display" style={{ margin: "4px 0", fontSize: 21 }}>sex, 9 de jan às 18:30</p>
+              <p className="display" style={{ margin: "4px 0", fontSize: 21 }}>sex, 8 de jan às 18:30</p>
               <p style={{ margin: 0, fontSize: 12, fontWeight: 600 }}>Corte e barba · com Mikael</p>
             </div>
             {[["Corte", "R$ 50"], ["Corte e barba", "R$ 90"], ["Barba", "R$ 40"]].map(([n, p]) => (

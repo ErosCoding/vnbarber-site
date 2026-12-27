@@ -176,7 +176,8 @@ button { font: inherit; cursor: pointer; }
   .app-stage { align-items: center; gap: 72px; padding: 32px; background: radial-gradient(80% 60% at 70% 40%, #1d1704, #0b0b0b 70%); }
   .app-side { display: block; max-width: 420px; }
   .app-phone { width: 400px; min-height: 0; height: min(840px, calc(100dvh - 64px)); border-radius: 44px; border: 10px solid #1d1d1d; box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 0 1px #333; overflow: hidden; transform: translateZ(0); }
-  .app-main { overflow-y: auto; }
+  .app-main { overflow-y: auto; scrollbar-width: none; }
+  .app-main::-webkit-scrollbar { display: none; }
   .app-tabs { position: absolute; left: 0; transform: none; }
 }
 .app-full { height: 100dvh; display: flex; flex-direction: column; }
