@@ -5,9 +5,16 @@ import { useState } from "react";
 import { baixarIcs } from "@/components/BookingFlow";
 import { useAgenda } from "@/components/useAgenda";
 import { AGENDA_NOME, AGENDA_URL, brl } from "@/data/vn";
+import HorariosConta from "@/components/HorariosConta";
+import { API_LIGADA } from "@/lib/api";
 import { type Agendamento, cancelar, linkWhats, mensagemCancelar, nomeBarbeiro, nomeServicos, quandoTexto, resumo } from "@/lib/agenda";
 
 export default function Horarios() {
+  if (API_LIGADA && !AGENDA_URL) return <HorariosConta />;
+  return <HorariosLocal />;
+}
+
+function HorariosLocal() {
   const { lista } = useAgenda();
   const [aba, setAba] = useState<"proximos" | "anteriores">("proximos");
   const [cancelando, setCancelando] = useState<Agendamento | null>(null);

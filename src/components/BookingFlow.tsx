@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BARBEIROS, SERVICOS, brl } from "@/data/vn";
-import { type Agendamento, SEM, horarios, ics, linkWhats, mensagemAgendar, nomeBarbeiro, perfil, proximosDias, quandoTexto, salvar } from "@/lib/agenda";
+import { type Agendamento, SEM, horarios, ics, linkWhats, mensagemAgendar, nomeBarbeiro, perfil, proximosDias, quandoTexto, salvar, salvarPerfil } from "@/lib/agenda";
+import { API_LIGADA, PIX_LIGADO, apiAgendar, apiHorarios, diaIso } from "@/lib/api";
 import { InstallButton } from "./Install";
 
 const PASSOS = ["Serviço", "Barbeiro", "Dia e hora", "Confirmar"];
@@ -33,12 +34,17 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
   const [nome, setNome] = useState("");
   const [pag, setPag] = useState<"local" | "pix">("local");
   const [dias, setDias] = useState<Date[]>([]);
-  const [feito, setFeito] = useState<Agendamento | null>(null);
+  const [feito, setFeito] = useState<(Agendamento & { pixLink?: string }) | null>(null);
+  const [tel, setTel] = useState("");
+  const [horasApi, setHorasApi] = useState<string[] | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
   const corpo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDias(proximosDias(7));
     setNome(perfil().nome);
+    setTel(perfil().telefone);
   }, []);
   useEffect(() => { corpo.current?.scrollTo({ top: 0 }); }, [passo]);
 
@@ -53,13 +59,39 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
     t.setHours(h, m, 0, 0);
     return t;
   }, [d, hora]);
-  const pode = [escolhidos.length > 0, !!barbeiro, !!hora, nome.trim().length > 1][passo];
-  const horas = d ? horarios(d) : [];
+  const telOk = tel.replace(/\D/g, "").length >= 10;
+  const pode = [escolhidos.length > 0, !!barbeiro, !!hora, nome.trim().length > 1 && (!API_LIGADA || telOk) && !enviando][passo];
+  const chaveHoras = API_LIGADA && d && barbeiro ? `${diaIso(d)}|${sel.join(",")}|${barbeiro}` : "";
+  useEffect(() => {
+    if (!chaveHoras) return;
+    const [di, sv, b] = chaveHoras.split("|");
+    let vivo = true;
+    setHorasApi(null);
+    apiHorarios(di, sv.split(","), b).then((h) => vivo && setHorasApi(h)).catch(() => vivo && setHorasApi([]));
+    return () => { vivo = false; };
+  }, [chaveHoras]);
+  const horas = API_LIGADA ? horasApi ?? [] : d ? horarios(d) : [];
 
-  function confirmar() {
-    if (!inicio || !barbeiro) return;
-    const a = salvar({ servicos: sel, barbeiro, inicio: inicio.toISOString(), minutos, total, nome: nome.trim(), pagamento: pag, origem });
-    setFeito(a);
+  async function confirmar() {
+    if (!inicio || !barbeiro || !d || !hora) return;
+    if (!API_LIGADA) {
+      setFeito(salvar({ servicos: sel, barbeiro, inicio: inicio.toISOString(), minutos, total, nome: nome.trim(), pagamento: pag, origem }));
+      return;
+    }
+    setEnviando(true);
+    setErro("");
+    try {
+      const r = await apiAgendar({ servicos: sel, barbeiro, dia: diaIso(d), hora, nome: nome.trim(), telefone: tel, origem, pagamento: pag });
+      salvarPerfil({ nome: nome.trim(), telefone: tel });
+      const a = salvar({ servicos: sel, barbeiro, inicio: r.inicio, minutos, total, nome: nome.trim(), pagamento: pag, origem });
+      setFeito({ ...a, pixLink: r.pix?.link });
+    } catch (e) {
+      const x = e as Error & { motivo?: string };
+      setErro(x.message);
+      if (x.motivo === "ocupado" || x.motivo === "passado") { setHora(null); setPasso(2); setHorasApi(null); apiHorarios(diaIso(d), sel, barbeiro).then(setHorasApi); }
+    } finally {
+      setEnviando(false);
+    }
   }
 
   if (feito) {
@@ -69,13 +101,14 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
         <div style={{ overflowY: "auto", padding: 20, display: "grid", gap: 16, animation: "stepIn .35s cubic-bezier(.16,1,.3,1)" }}>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <span aria-hidden style={{ flex: "none", width: 56, height: 56, borderRadius: 99, background: "#25d366", display: "grid", placeItems: "center", color: "#0b0b0b", fontSize: 28, fontWeight: 800, animation: "pop .5s cubic-bezier(.34,1.56,.64,1)" }}>✓</span>
-            <p style={{ margin: 0 }}>Seu pedido ficou salvo. Envie a mensagem no WhatsApp para a barbearia confirmar o horário.</p>
+            <p style={{ margin: 0 }}>{API_LIGADA ? "Horário confirmado! A confirmação chega no seu WhatsApp." : "Seu pedido ficou salvo. Envie a mensagem no WhatsApp para a barbearia confirmar o horário."}</p>
           </div>
           <div style={{ background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 18, padding: 18 }}>
             <p style={{ margin: 0, fontWeight: 700 }}>{escolhidos.map((s) => s.nome).join(" + ")}</p>
             <p style={{ margin: "4px 0 0", color: "var(--mute)" }}>Com {nomeBarbeiro(feito.barbeiro)} · {quandoTexto(new Date(feito.inicio))}</p>
           </div>
-          <a href={linkWhats(mensagemAgendar(feito))} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ width: "100%" }}>Enviar no WhatsApp</a>
+          {feito.pixLink && <a href={feito.pixLink} target="_blank" rel="noopener noreferrer" className="btn btn-y" style={{ width: "100%" }}>Pagar o sinal no Pix</a>}
+          {!API_LIGADA && <a href={linkWhats(mensagemAgendar(feito))} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ width: "100%" }}>Enviar no WhatsApp</a>}
           <button type="button" className="btn btn-o" style={{ width: "100%" }} onClick={() => baixarIcs(feito)}>Salvar na agenda do celular</button>
           {origem === "site" ? (
             <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16, display: "grid", gap: 10 }}>
@@ -152,7 +185,9 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
                 );
               })}
             </div>
-            {d && horas.length === 0 && <p style={{ color: "var(--mute)" }}>Hoje não há mais horários. Escolha outro dia.</p>}
+            {erro && passo === 2 && <p role="alert" style={{ color: "#ffb4a8" }}>{erro}</p>}
+            {API_LIGADA && horasApi === null && <p style={{ color: "var(--mute)" }}>Buscando horários livres...</p>}
+            {d && horas.length === 0 && (!API_LIGADA || horasApi !== null) && <p style={{ color: "var(--mute)" }}>Não há horários livres nesse dia. Escolha outro.</p>}
           </div>
         )}
 
@@ -166,11 +201,21 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
             <label htmlFor="bk-nome" style={{ fontWeight: 600 }}>Seu nome</label>
             <input id="bk-nome" autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como podemos te chamar?"
               style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+            {API_LIGADA && (
+              <>
+                <label htmlFor="bk-tel" style={{ fontWeight: 600 }}>WhatsApp</label>
+                <input id="bk-tel" type="tel" inputMode="tel" autoComplete="tel-national" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(31) 99999-9999"
+                  style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+              </>
+            )}
             <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
               <legend style={{ fontWeight: 600, marginBottom: 8 }}>Pagamento</legend>
               <Opcao on={pag === "local"} onClick={() => setPag("local")} titulo="Pagar na barbearia" sub="Dinheiro, cartão de crédito ou débito" />
-              <Opcao on={false} disabled titulo="Pix antecipado" sub="Em breve: pague antes e garanta o horário" tag="Em breve" />
+              {PIX_LIGADO
+                ? <Opcao on={pag === "pix"} onClick={() => setPag("pix")} titulo="Sinal no Pix" sub="Pague um sinal agora e garanta o horário" />
+                : <Opcao on={false} disabled titulo="Pix antecipado" sub="Em breve: pague antes e garanta o horário" tag="Em breve" />}
             </fieldset>
+            {erro && <p role="alert" style={{ color: "#ffb4a8", margin: 0 }}>{erro}</p>}
           </div>
         )}
       </div>
@@ -187,7 +232,7 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
         {passo < 3 ? (
           <button type="button" disabled={!pode} onClick={() => setPasso(passo + 1)} className="btn btn-y" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35, borderRadius: 14 }}>Continuar</button>
         ) : (
-          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-y" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35, borderRadius: 14 }}>Confirmar horário</button>
+          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-y" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35, borderRadius: 14 }}>{enviando ? "Confirmando..." : "Confirmar horário"}</button>
         )}
       </div>
     </div>

@@ -17,7 +17,14 @@ export async function obterOuCriarCliente(db: Db, barbeariaId: string, dados: { 
   const telefone = normalizarTelefone(dados.telefone);
   const nome = dados.nome.trim().slice(0, 80);
   const ja = await db.query.clientes.findFirst({ where: and(eq(s.clientes.barbeariaId, barbeariaId), eq(s.clientes.telefone, telefone)) });
-  if (ja) return ja;
+  if (ja) {
+    // Quem entrou só com o código fica como "Cliente" até dizer o nome num agendamento.
+    if (ja.nome === "Cliente" && nome.length > 1 && nome !== "Cliente") {
+      const [n] = await db.update(s.clientes).set({ nome }).where(eq(s.clientes.id, ja.id)).returning();
+      return n;
+    }
+    return ja;
+  }
   const [c] = await db.insert(s.clientes).values({ barbeariaId, nome, telefone }).onConflictDoNothing().returning();
   return c ?? (await db.query.clientes.findFirst({ where: and(eq(s.clientes.barbeariaId, barbeariaId), eq(s.clientes.telefone, telefone)) }))!;
 }
