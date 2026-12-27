@@ -10,6 +10,7 @@ import { utcParaLocal } from "@/server/agenda/tempo";
 import { assinarGold, quitar } from "../../acoes-caixa";
 
 export const instant = false;
+const TIPO_MSG: Record<string, string> = { confirmacao: "confirmação do horário", lembrete: "lembrete", avaliacao: "pedido de avaliação", recompra: "convite para voltar", codigo: "código de acesso", cancelamento: "aviso de cancelamento", ia: "resposta do assistente", equipe: "passou para a equipe" };
 const NOME: Record<string, string> = { agendado: "Marcado", confirmado: "Confirmado", chegou: "Chegou", concluido: "Atendido", faltou: "Faltou", cancelado: "Cancelado" };
 
 export default async function Ficha({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
@@ -29,7 +30,7 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
   const diasSemVir = f.ultimaVisita ? Math.floor((Date.now() - f.ultimaVisita.getTime()) / 86400000) : null;
   const jornada = [
     ...ags.map((x) => ({ t: x.a.inicio.getTime(), texto: `${NOME[x.a.status]}: ${utcParaLocal(x.a.inicio).hhmm} com ${x.p}`, valor: x.a.valorCentavos, status: x.a.status })),
-    ...msgs.map((m) => ({ t: m.criadoEm.getTime(), texto: `WhatsApp ${m.direcao === "entrada" ? "recebido" : "enviado"} (${m.tipo})`, valor: 0, status: "msg" })),
+    ...msgs.map((m) => ({ t: m.criadoEm.getTime(), texto: m.direcao === "entrada" ? "Mandou mensagem no WhatsApp" : `WhatsApp: ${TIPO_MSG[m.tipo] ?? "mensagem"}`, valor: 0, status: "msg" })),
   ].sort((a, b) => b.t - a.t);
 
   return (
