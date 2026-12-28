@@ -183,9 +183,10 @@ button { font: inherit; cursor: pointer; }
 
 /* no computador alto, o topo fica preso enquanto a navalha passa */
 .palco__curso { display: none; }
-@media (min-width: 900px) and (min-height: 740px) {
-  .palco__fixo { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; }
-  .palco__curso { display: block; height: 60vh; }
+@media (min-width: 900px) and (min-height: 780px) {
+  .palco__fixo { position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding-top: 84px; }
+  .palco__fixo .topo { padding: 0 0 56px; }
+  .palco__curso { display: block; height: 70vh; }
 }
 @media (prefers-reduced-motion: reduce) { .palco__curso { display: none; } .js .navalha { --p: 1; --no: 0; } }
 

@@ -73,7 +73,7 @@ export default function CenaNavalha({ children }: { children: React.ReactNode })
       return;
     }
     const palco = el.closest<HTMLElement>(".palco");
-    const preso = matchMedia("(min-width: 900px) and (min-height: 740px)");
+    const preso = matchMedia("(min-width: 900px) and (min-height: 780px)");
     let pedido = 0;
     let altura = 0;
     let visivel = true;
@@ -86,7 +86,7 @@ export default function CenaNavalha({ children }: { children: React.ReactNode })
       let p: number;
       if (preso.matches && palco) {
         const r = palco.getBoundingClientRect();
-        p = lim(-r.top / (vh * 0.6));
+        p = lim(-r.top / (vh * 0.7));
       } else {
         const r = el.getBoundingClientRect();
         p = lim((vh * 0.74 - r.top) / (vh * 0.56));
