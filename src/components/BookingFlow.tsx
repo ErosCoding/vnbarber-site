@@ -155,7 +155,12 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
               return (
                 <button key={x.id} type="button" onClick={() => setBarbeiro(x.id)}
                   style={{ minHeight: 130, borderRadius: 18, border: on ? "2px solid var(--y)" : "1px solid var(--line)", background: on ? "#1e1804" : "var(--bg2)", color: "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, transition: "all .2s" }}>
-                  <span className="display" style={{ width: 64, height: 64, borderRadius: 99, display: "grid", placeItems: "center", fontSize: 28, background: on ? "var(--y)" : "#e9e4d8", color: "#0b0b0b" }}>{x.id === "qualquer" ? "?" : x.nome[0]}</span>
+                  {"foto" in x ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={x.foto} alt="" width={64} height={64} style={{ width: 64, height: 64, borderRadius: 99, objectFit: "cover", objectPosition: "50% 20%", outline: on ? "3px solid var(--y)" : "none", outlineOffset: 2 }} />
+                  ) : (
+                    <span className="display" style={{ width: 64, height: 64, borderRadius: 99, display: "grid", placeItems: "center", fontSize: 28, background: on ? "var(--y)" : "#e9e4d8", color: "#0b0b0b" }}>?</span>
+                  )}
                   <strong>{x.nome}</strong>
                 </button>
               );

@@ -43,10 +43,10 @@ export const SERVICOS: Servico[] = [
 ];
 
 export const BARBEIROS = [
-  { id: "ale", nome: "Ale" },
-  { id: "geovanne", nome: "Geovanne" },
-  { id: "mikael", nome: "Mikael" },
-  { id: "vinicius", nome: "Vinicius" },
+  { id: "ale", nome: "Ale", foto: "/images/barbeiros/ale.webp" },
+  { id: "geovanne", nome: "Geovanne", foto: "/images/barbeiros/geovanne.webp" },
+  { id: "mikael", nome: "Mikael", foto: "/images/barbeiros/mikael.webp" },
+  { id: "vinicius", nome: "Vinicius", foto: "/images/barbeiros/vinicius.webp" },
 ];
 
 export const GALERIA = [

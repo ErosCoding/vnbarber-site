@@ -84,9 +84,9 @@ export default function Home() {
             <div className="barbers">
               {BARBEIROS.map((b, i) => (
                 <article key={b.id} className="rv barber" style={{ ["--d" as string]: `${i * 90}ms` }}>
-                  <div className="barber__pic" aria-hidden>
-                    <span className="display">{b.nome[0]}</span>
-                    <span className="pole barber__pole" />
+                  <div className="barber__pic">
+                    <Image src={b.foto} alt={`${b.nome}, barbeiro da VN Barber`} fill sizes="(max-width: 700px) 50vw, 25vw" style={{ objectFit: "cover", objectPosition: "50% 20%" }} />
+                    <span className="pole barber__pole" aria-hidden />
                   </div>
                   <div style={{ padding: "16px 18px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                     <h3 className="display" style={{ margin: 0, fontSize: 30 }}>{b.nome}</h3>
