@@ -30,7 +30,7 @@ export function CartaoHorario() {
       </div>
       <button type="button" className="cartao__linha" onClick={abrirCartao}>
         <span className="cartao__rot">Serviço</span>
-        <span key={r.nomes} className={`cartao__valor ${pronto ? "cartao__escrito" : "cartao__valor--vazio"}`}>{pronto ? r.nomes : "Corte, barba..."}</span>
+        <span key={r.nomes} className={`cartao__valor ${pronto ? "cartao__escrito" : "cartao__valor--vazio"}`}>{pronto ? r.nomes : "Escolha na tabela"}</span>
         <span className="cartao__edita">{pronto ? "Trocar" : "Escolher"}</span>
       </button>
       <button type="button" className="cartao__linha" onClick={abrirCartao}>
@@ -40,7 +40,7 @@ export function CartaoHorario() {
       </button>
       <button type="button" className="cartao__linha" onClick={abrirCartao}>
         <span className="cartao__rot">Dia e hora</span>
-        <span className="cartao__valor cartao__valor--vazio">Você escolhe na hora</span>
+        <span className="cartao__valor cartao__valor--vazio">Na próxima etapa</span>
         <span className="cartao__edita">Ver</span>
       </button>
       <div className="cartao__total" aria-live="polite">

@@ -151,17 +151,43 @@ button { font: inherit; cursor: pointer; }
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .topo__acoes .btn-acao { min-height: 56px; padding: 0 30px; font-size: 18px; }
 .topo__cena { position: relative; }
-.topo__foto { position: relative; width: min(100%, 440px); margin-left: auto; aspect-ratio: 4 / 5; border-radius: 24px; box-shadow: var(--sombra-3); transform: rotate(1.5deg); }
-.topo__cartao { position: absolute; left: 0; bottom: -40px; width: min(92%, 360px); transform: rotate(-2deg); z-index: 2; }
+.navalha__moldura { position: relative; width: min(100%, 440px); margin-left: auto; aspect-ratio: 4 / 5; transform: rotate(1.5deg); }
+.topo__foto { position: absolute; inset: 0; border-radius: 24px; box-shadow: var(--sombra-3); }
+.topo__cartao { position: absolute; left: 0; bottom: -40px; width: min(92%, 360px); transform: translateY(calc((1 - var(--p, 1)) * 28px)) rotate(-2deg); z-index: 3; }
 @media (min-width: 900px) {
   .topo { grid-template-columns: 7fr 5fr; align-items: center; gap: var(--e-6); padding-bottom: var(--e-7); }
   .topo__cartao { left: -64px; bottom: -56px; }
 }
 @media (max-width: 899px) {
-  .topo__cena { padding-bottom: 150px; }
-  .topo__foto { width: 82%; margin: 0 0 0 auto; aspect-ratio: 4 / 4.4; }
-  .topo__cartao { width: 90%; bottom: 0; }
+  .topo__cena { padding-bottom: 168px; }
+  .navalha__moldura { width: 84%; margin: 0 0 0 auto; aspect-ratio: 4 / 4.4; }
+  .topo__cartao { width: 96%; bottom: 0; transform: translateY(calc((1 - var(--p, 1)) * 20px)) rotate(-1deg); }
 }
+
+/* a navalha: a foto começa em preto e branco e fica nítida por onde a lâmina passa */
+.js .navalha { --p: 0; --no: 0; }
+.navalha[data-viva] { --no: 1; }
+.navalha[data-pronta] { --p: 1; --no: 0; }
+.navalha__antes { filter: grayscale(1) contrast(1.08) brightness(1.03) !important; }
+.navalha__mascara { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, calc((var(--p, 1) - 1) * 100%), 0); will-change: transform; }
+.navalha__miolo { position: absolute; inset: 0; transform: translate3d(0, calc((1 - var(--p, 1)) * 100%), 0); will-change: transform; }
+.navalha__fios { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.navalha__fios span { position: absolute; top: 0; width: 2px; border-radius: 2px; background: #241f19; opacity: 0; will-change: transform, opacity; }
+.navalha__trilho { position: absolute; inset: 0 -16% 0 -22%; z-index: 2; pointer-events: none; transform: translate3d(0, calc(var(--p, 1) * 100%), 0); will-change: transform; }
+.navalha__fio { position: absolute; left: 18%; right: 14%; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .95) 30%, rgb(255 236 180 / .95) 70%, transparent); opacity: calc(var(--no, 0) * .9); box-shadow: 0 0 12px rgb(255 255 255 / .6); }
+.navalha__lamina { position: absolute; left: 0; top: 0; width: 92%; max-width: 420px; transform: translate3d(var(--nx, 0px), -80%, 0) rotate(var(--ng, -4deg)); transform-origin: 48% 78%; opacity: var(--no, 0); transition: opacity .35s ease; filter: drop-shadow(0 10px 14px rgb(23 21 15 / .35)) drop-shadow(0 2px 3px rgb(23 21 15 / .3)); will-change: transform, opacity; }
+.navalha__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.navalha__reflexo { transform: translateX(calc(var(--p, 0) * 210px)) skewX(-18deg); }
+.navalha[data-viva] .navalha__lamina { animation: laminaEntra .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes laminaEntra { from { translate: -40px 0; } to { translate: 0 0; } }
+
+/* no computador alto, o topo fica preso enquanto a navalha passa */
+.palco__curso { display: none; }
+@media (min-width: 900px) and (min-height: 740px) {
+  .palco__fixo { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; }
+  .palco__curso { display: block; height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { .palco__curso { display: none; } .js .navalha { --p: 1; --no: 0; } }
 
 /* fatos práticos sob o topo: três, com fio fino */
 .fatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--linha); }
@@ -338,3 +364,14 @@ button { font: inherit; cursor: pointer; }
 }
 .app-full { height: 100dvh; display: flex; flex-direction: column; }
 @media (min-width: 900px) { .app-full { height: 100%; } }
+
+@media (max-width: 520px) {
+  .cartao { padding: 16px 16px 16px 28px; }
+  .cartao__linha { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; }
+  .cartao__valor { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+}
+
+/* prévia da mensagem do WhatsApp no último passo */
+.wa-previa { display: grid; gap: 8px; }
+.wa-previa__rot { margin: 0; font-size: 14px; font-weight: 650; color: var(--tinta-2); }
+.wa-previa__balao { margin: 0; justify-self: end; max-width: 92%; padding: 12px 14px; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--ok) 14%, var(--papel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 28%, transparent); font-size: 15px; line-height: 1.45; white-space: pre-wrap; color: var(--tinta); }

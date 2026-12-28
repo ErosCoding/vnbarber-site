@@ -1,7 +1,7 @@
 // Agenda compartilhada entre o site e o app (mesmo domínio = mesmos dados no aparelho).
 // Hoje os horários ficam salvos no aparelho e a confirmação vai pelo WhatsApp.
 // Quando o back-end entrar (Supabase + Asaas), só este arquivo muda.
-import { BARBEIROS, SERVICOS, VN, waLink } from "@/data/vn";
+import { BARBEIROS, SERVICOS, VN, brl, waLink } from "@/data/vn";
 import { ehFeriado } from "@/server/agenda/tempo";
 
 export const SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -62,14 +62,25 @@ export function quandoTexto(d: Date) {
 export const nomeServicos = (ids: string[]) => SERVICOS.filter((s) => ids.includes(s.id)).map((s) => s.nome).join(" + ");
 export const nomeBarbeiro = (id: string) => (id === "qualquer" ? "quem estiver livre" : BARBEIROS.find((b) => b.id === id)?.nome ?? id);
 
-export function mensagemAgendar(a: Pick<Agendamento, "servicos" | "barbeiro" | "inicio" | "nome">) {
-  return (
-    `Olá! Quero agendar na VN Barber:\n` +
-    `• ${nomeServicos(a.servicos)}\n` +
-    `• Barbeiro: ${nomeBarbeiro(a.barbeiro)}\n` +
-    `• ${quandoTexto(new Date(a.inicio))}\n` +
-    `Meu nome é ${a.nome.trim()}. Pode confirmar?`
-  );
+const MES_LONGO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const duracaoTexto = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? `${m % 60}` : ""}` : `${m} min`);
+
+export function mensagemAgendar(a: Pick<Agendamento, "servicos" | "barbeiro" | "inicio" | "nome"> & Partial<Pick<Agendamento, "minutos" | "total">>) {
+  const d = new Date(a.inicio);
+  const aPartir = SERVICOS.some((s) => a.servicos.includes(s.id) && s.aPartir);
+  const valor = a.total ? `${aPartir ? "a partir de " : ""}${brl(a.total)}${a.minutos ? ` (${duracaoTexto(a.minutos)})` : ""}` : "";
+  return [
+    "Olá, VN Barber! Quero marcar um horário:",
+    "",
+    `Serviço: ${nomeServicos(a.servicos)}`,
+    ...(valor ? [`Valor: ${valor}`] : []),
+    `Barbeiro: ${nomeBarbeiro(a.barbeiro)}`,
+    `Dia: ${SEM_LONGO[d.getDay()]}, ${d.getDate()} de ${MES_LONGO[d.getMonth()]}`,
+    `Horário: ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`,
+    `Nome: ${a.nome.trim()}`,
+    "",
+    "Pode confirmar?",
+  ].join("\n");
 }
 
 export function mensagemCancelar(a: Agendamento) {

@@ -7,6 +7,7 @@ import Time from "@/components/Time";
 import EstadoPlaca from "@/components/Placa";
 import { InstallButton } from "@/components/Install";
 import { CartaoHorario, BarraCartao } from "@/components/Cartao";
+import CenaNavalha from "@/components/Navalha";
 import { BookingProvider, BookButton } from "@/components/Booking";
 import { FAQ, VN, waLink } from "@/data/vn";
 
@@ -27,34 +28,36 @@ export default function Home() {
       <Header />
       <main className="moldura">
         {/* 1. Topo: a frase, o botão e o cartão de horário saindo da foto */}
-        <section id="topo" className="painel painel--aberto">
-          <div className="wrap">
-            <div className="topo">
-              <div>
-                <p className="topo__pilula">
-                  <span className="estrelas" aria-hidden>★★★★★</span>
-                  <span><b>{nota} no Google</b> · {VN.google.avaliacoes} avaliações</span>
-                </p>
-                <h1 className="titulo">
-                  Marque seu corte em 1 minuto. <span className="apagado">Sem ligar e sem esperar na porta.</span>
-                </h1>
-                <p className="apoio">Escolha o serviço, o barbeiro e o horário. A VN Barber fica na {VN.endereco.rua}, no {VN.endereco.bairro}.</p>
-                <div className="topo__acoes">
-                  <BookButton cartao className="btn btn-acao" data-cta="principal">
-                    Marcar meu horário <span className="seta" aria-hidden>›</span>
-                  </BookButton>
-                  <a href="#servicos" className="btn btn-o" data-cta="">Ver os preços</a>
+        <section id="topo" className="painel painel--aberto palco">
+          <div className="palco__fixo">
+            <div className="wrap">
+              <div className="topo">
+                <div>
+                  <p className="topo__pilula">
+                    <span className="estrelas" aria-hidden>★★★★★</span>
+                    <span><b>{nota} no Google</b> · {VN.google.avaliacoes} avaliações</span>
+                  </p>
+                  <h1 className="titulo">
+                    Marque seu corte em 1 minuto. <span className="apagado">Sem ligar e sem esperar na porta.</span>
+                  </h1>
+                  <p className="apoio">Escolha o serviço, o barbeiro e o horário. A VN Barber fica na {VN.endereco.rua}, no {VN.endereco.bairro}.</p>
+                  <div className="topo__acoes">
+                    <BookButton cartao className="btn btn-acao" data-cta="principal">
+                      Marcar meu horário <span className="seta" aria-hidden>›</span>
+                    </BookButton>
+                    <a href="#servicos" className="btn btn-o" data-cta="">Ver os preços</a>
+                  </div>
                 </div>
-              </div>
-              <div className="topo__cena">
-                <figure className="topo__foto foto" style={{ margin: 0 }}>
-                  <Image src="/images/atendimento-1.webp" alt="Barbeiro da VN cortando o cabelo de um cliente" fill priority fetchPriority="high" sizes="(max-width: 900px) 82vw, 440px" style={{ objectFit: "cover" }} />
-                </figure>
-                <div id="cartao-topo" className="topo__cartao">
-                  <CartaoHorario />
-                </div>
+                <CenaNavalha>
+                  <div id="cartao-topo" className="topo__cartao">
+                    <CartaoHorario />
+                  </div>
+                </CenaNavalha>
               </div>
             </div>
+          </div>
+          <div className="palco__curso" aria-hidden />
+          <div className="wrap">
             <div className="fatos">
               <div><strong>{nota} no Google</strong><span>{VN.google.avaliacoes} avaliações de clientes</span></div>
               <div><strong>Seg a sáb, desde as 9h</strong><span>Até 20h na semana e 18h no sábado</span></div>

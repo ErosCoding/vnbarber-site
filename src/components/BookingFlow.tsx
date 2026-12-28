@@ -78,7 +78,10 @@ export default function BookingFlow({ servico, servicos, barbeiro: b0, origem, o
   async function confirmar() {
     if (!inicio || !barbeiro || !d || !hora) return;
     if (!API_LIGADA) {
-      setFeito(salvar({ servicos: sel, barbeiro, inicio: inicio.toISOString(), minutos, total, nome: nome.trim(), pagamento: pag, origem }));
+      const a = salvar({ servicos: sel, barbeiro, inicio: inicio.toISOString(), minutos, total, nome: nome.trim(), pagamento: pag, origem });
+      salvarPerfil({ nome: nome.trim(), telefone: tel });
+      window.open(linkWhats(mensagemAgendar(a)), "_blank", "noopener,noreferrer");
+      setFeito(a);
       return;
     }
     setEnviando(true);
@@ -104,14 +107,14 @@ export default function BookingFlow({ servico, servicos, barbeiro: b0, origem, o
         <div style={{ overflowY: "auto", padding: 20, display: "grid", gap: 16, animation: "stepIn .35s cubic-bezier(.16,1,.3,1)" }}>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <span aria-hidden style={{ flex: "none", width: 56, height: 56, borderRadius: 99, background: "var(--ok)", display: "grid", placeItems: "center", color: "#fff", fontSize: 28, fontWeight: 800, animation: "pop .5s cubic-bezier(.34,1.56,.64,1)" }}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-            <p style={{ margin: 0 }}>{API_LIGADA ? "Horário confirmado! A confirmação chega no seu WhatsApp." : "Seu pedido ficou salvo. Envie a mensagem no WhatsApp para a barbearia confirmar o horário."}</p>
+            <p style={{ margin: 0 }}>{API_LIGADA ? "Horário confirmado! A confirmação chega no seu WhatsApp." : "Abrimos o WhatsApp da VN com a mensagem pronta: serviço, barbeiro, dia e horário. É só enviar para a barbearia confirmar."}</p>
           </div>
           <div style={{ background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 18, padding: 18 }}>
             <p style={{ margin: 0, fontWeight: 700 }}>{escolhidos.map((s) => s.nome).join(" + ")}</p>
             <p style={{ margin: "4px 0 0", color: "var(--mute)" }}>Com {nomeBarbeiro(feito.barbeiro)} · {quandoTexto(new Date(feito.inicio))}</p>
           </div>
           {feito.pixLink && <a href={feito.pixLink} target="_blank" rel="noopener noreferrer" className="btn btn-y" style={{ width: "100%" }}>Pagar o sinal no Pix</a>}
-          {!API_LIGADA && <a href={linkWhats(mensagemAgendar(feito))} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ width: "100%" }}>Enviar no WhatsApp</a>}
+          {!API_LIGADA && <a href={linkWhats(mensagemAgendar(feito))} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ width: "100%" }}>Abrir o WhatsApp de novo</a>}
           <button type="button" className="btn btn-o" style={{ width: "100%" }} onClick={() => baixarIcs(feito)}>Salvar na agenda do celular</button>
           {origem === "site" ? (
             <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16, display: "grid", gap: 10 }}>
@@ -209,6 +212,12 @@ export default function BookingFlow({ servico, servicos, barbeiro: b0, origem, o
             <label htmlFor="bk-nome" style={{ fontWeight: 600 }}>Seu nome</label>
             <input id="bk-nome" autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como podemos te chamar?"
               style={{ minHeight: 54, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+            {!API_LIGADA && inicio && barbeiro && (
+              <div className="wa-previa">
+                <p className="wa-previa__rot">A mensagem que vai para o WhatsApp da VN</p>
+                <p className="wa-previa__balao">{mensagemAgendar({ servicos: sel, barbeiro, inicio: inicio.toISOString(), nome: nome.trim() || "seu nome", minutos, total })}</p>
+              </div>
+            )}
             {API_LIGADA && (
               <>
                 <label htmlFor="bk-tel" style={{ fontWeight: 600 }}>WhatsApp</label>
@@ -247,7 +256,7 @@ export default function BookingFlow({ servico, servicos, barbeiro: b0, origem, o
         {passo < 3 ? (
           <button type="button" disabled={!pode} onClick={() => setPasso(passo + 1)} className="btn btn-acao" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35 }}>Continuar</button>
         ) : (
-          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-acao" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35 }}>{enviando ? "Confirmando..." : "Confirmar horário"}</button>
+          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-acao" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35 }}>{enviando ? "Confirmando..." : API_LIGADA ? "Confirmar horário" : "Confirmar no WhatsApp"}</button>
         )}
       </div>
     </div>
