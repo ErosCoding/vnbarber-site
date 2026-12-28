@@ -94,7 +94,7 @@ button { font: inherit; cursor: pointer; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* moldura: a página mora em painéis recuados da janela */
-.moldura { padding: 10px; display: grid; gap: 10px; }
+.moldura { padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 900px) { .moldura { padding: 14px; gap: 14px; } }
 .painel { position: relative; border-radius: var(--r-painel); overflow: clip; isolation: isolate; background-color: var(--superficie);
   background-image: radial-gradient(70% 60% at 8% 0%, rgb(255 253 246 / .95), transparent 70%), linear-gradient(180deg, var(--superficie), #f6f4ef); }
