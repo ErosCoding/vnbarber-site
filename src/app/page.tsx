@@ -129,9 +129,9 @@ export default function Home() {
             <div className="precos__cab" style={{ marginBottom: 0 }}>
               <div>
                 <p className="sobre">Feito aqui</p>
-                <h2 className="titulo h2">Cortes de verdade, de clientes da casa.</h2>
+                <h2 className="titulo h2">Feito aqui, na cadeira da VN.</h2>
               </div>
-              <p className="apoio">Arraste para o lado para ver mais. As fotos são do salão da VN, no {VN.endereco.bairro}.</p>
+              <p className="apoio">Fotos do salão e de clientes da VN, no {VN.endereco.bairro}. Arraste para o lado para ver mais.</p>
             </div>
           </div>
           <Carousel />

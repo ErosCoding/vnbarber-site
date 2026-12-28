@@ -47,8 +47,8 @@ export function CartaoHorario() {
         <span>{pronto ? `${duracao(r.min)} na cadeira` : "Toque num serviço da tabela"}</span>
         <strong>{pronto ? `${r.aPartir ? "a partir de " : ""}${brl(r.total)}` : "R$ 0"}</strong>
       </div>
-      <button type="button" className="btn btn-acao" data-cta="principal" onClick={abrirCartao}>
-        {pronto ? "Escolher dia e hora" : "Marcar meu horário"} <span className="seta" aria-hidden>›</span>
+      <button type="button" className="btn btn-acao" data-cta="" onClick={abrirCartao}>
+        Escolher dia e hora <span className="seta" aria-hidden>›</span>
       </button>
     </div>
   );

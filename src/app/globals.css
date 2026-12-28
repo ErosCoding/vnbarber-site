@@ -145,7 +145,7 @@ button { font: inherit; cursor: pointer; }
 .topo__pilula { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--papel); box-shadow: inset 0 0 0 1px var(--linha), var(--sombra-1); font-size: 15px; font-weight: 600; color: var(--tinta-2); margin: 0 0 var(--e-3); }
 .topo__pilula b { color: var(--tinta); }
 .estrelas { color: var(--marca-forte); letter-spacing: 1px; }
-.topo h1 { font-size: clamp(40px, 6.2vw, var(--t-7)); margin: 0; max-width: 13ch; }
+.topo h1 { font-size: clamp(40px, 4.9vw, var(--t-6)); margin: 0; max-width: 15ch; }
 .topo h1 .apagado { color: color-mix(in srgb, var(--tinta) 50%, var(--superficie)); }
 .topo .apoio { margin: var(--e-3) 0 var(--e-4); }
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -190,8 +190,8 @@ button { font: inherit; cursor: pointer; }
 @keyframes escrever { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* barra do cartão: fixa embaixo, na área do polegar */
-.barra-cartao { position: fixed; z-index: 45; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 20px), 640px); transform: translate(-50%, 140%); transition: transform .4s cubic-bezier(.16,1,.3,1); }
-.barra-cartao[data-mostra="1"] { transform: translate(-50%, 0); }
+.barra-cartao { position: fixed; z-index: 45; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 20px), 640px); transform: translate(-50%, 160%); visibility: hidden; transition: transform .4s cubic-bezier(.16,1,.3,1), visibility 0s .4s; }
+.barra-cartao[data-mostra="1"] { transform: translate(-50%, 0); visibility: visible; transition: transform .4s cubic-bezier(.16,1,.3,1); }
 .barra-cartao__corpo { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 26px; border-radius: 20px; background: var(--papel); box-shadow: var(--sombra-3), inset 0 0 0 1px rgb(23 21 15 / .08); position: relative; overflow: hidden; }
 .barra-cartao__corpo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(-45deg, var(--poste-v) 0 5px, var(--papel) 5px 10px, var(--poste-a) 10px 15px, var(--papel) 15px 20px); }
 .barra-cartao__txt { flex: 1; min-width: 0; line-height: 1.3; }
@@ -208,7 +208,7 @@ button { font: inherit; cursor: pointer; }
 .precos__foto { border-radius: 22px; aspect-ratio: 3 / 4; box-shadow: var(--sombra-2); }
 .precos__foto figcaption { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; padding: 10px 14px; border-radius: 14px; background: rgb(250 249 246 / .95); font-size: 15px; color: var(--tinta-2); box-shadow: var(--sombra-1); }
 .grupo + .grupo { margin-top: var(--e-5); }
-.grupo h3 { margin: 0 0 var(--e-1); font-family: var(--font-titulo); font-size: var(--t-1); letter-spacing: -.02em; }
+.grupo h3 { margin: 0 0 var(--e-1); font-family: var(--font-titulo); font-size: var(--t-1); font-weight: 700; letter-spacing: -.02em; }
 .item { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--linha); text-align: left; color: var(--tinta); }
 .item__nome { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .item__nome strong { font-weight: 650; }
@@ -238,7 +238,7 @@ button { font: inherit; cursor: pointer; }
 .retrato { display: grid; gap: 10px; justify-items: center; text-align: center; }
 .retrato__quadro { width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; padding: 8px; background: var(--papel); box-shadow: var(--sombra-3); transform: rotate(var(--giro, 0deg)); transition: transform .25s ease, box-shadow .25s ease; }
 .retrato__quadro > div { position: relative; width: 100%; height: 100%; border-radius: 8px; overflow: hidden; }
-.retrato__nome { margin: 6px 0 0; font-family: var(--font-titulo); font-size: var(--t-2); letter-spacing: -.02em; }
+.retrato__nome { margin: 6px 0 0; font-family: var(--font-titulo); font-size: var(--t-2); font-weight: 700; letter-spacing: -.02em; }
 .retrato .btn { min-height: 48px; padding: 0 18px; font-size: 16px; }
 .retrato[data-escolhido="1"] .retrato__quadro { transform: rotate(0deg) translateY(-4px); box-shadow: var(--sombra-3), 0 0 0 4px var(--tinta); }
 .sem-pref { display: flex; justify-content: center; margin-top: var(--e-5); }
@@ -284,14 +284,14 @@ button { font: inherit; cursor: pointer; }
 .placa__estado { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; font-weight: 700; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
 .placa__luz { width: 10px; height: 10px; border-radius: 50%; background: #5fd08a; box-shadow: 0 0 0 4px rgb(95 208 138 / .2); }
 .placa__luz[data-aberto="0"] { background: #e2766f; box-shadow: 0 0 0 4px rgb(226 118 111 / .2); }
-.placa h2 { font-size: clamp(var(--t-4), 6vw, var(--t-7)); margin: var(--e-3) auto var(--e-4); max-width: 14ch; }
+.placa h2 { font-size: clamp(var(--t-3), 5vw, var(--t-6)); margin: var(--e-3) auto var(--e-4); max-width: 16ch; }
 .placa__grade { display: grid; gap: var(--e-4); margin-top: var(--e-6); text-align: left; }
 @media (min-width: 900px) { .placa__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .placa__grade > div + div { border-left: 1px solid rgb(255 255 255 / .14); padding-left: var(--e-4); } .placa__grade > div { padding-right: var(--e-4); } }
-.placa__grade h3 { margin: 0 0 10px; font-size: var(--t-rotulo); letter-spacing: .06em; text-transform: uppercase; color: #c9c1ae; }
+.placa__grade h3 { margin: 0 0 10px; font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9c1ae; }
 .placa__grade p, .placa__grade dl { margin: 0; color: #f3efe6; }
 .placa__grade dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
 .placa__grade dd { margin: 0; text-align: right; }
-.placa a { color: #f3efe6; text-underline-offset: 3px; }
+.placa a { color: #f3efe6; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(245 197 24 / .7); }
 .placa__legal { margin-top: var(--e-6); padding-top: var(--e-3); border-top: 1px solid rgb(255 255 255 / .1); font-size: 14px; color: #c9c1ae; }
 .placa .btn-o { background: transparent; color: #f3efe6; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .35); }
 
