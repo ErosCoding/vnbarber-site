@@ -94,6 +94,11 @@ export default function CenaNavalha({ children }: { children: React.ReactNode })
       const x = Math.sin(p * Math.PI * 4) * 14;
       const giro = -4 + Math.sin(p * Math.PI * 2) * 5;
       el.style.setProperty("--p", p.toFixed(4));
+      if (location.search.includes("depurar")) {
+        const f = palco?.querySelector<HTMLElement>(".palco__fixo");
+        const c = palco?.querySelector<HTMLElement>(".palco__curso");
+        document.title = `p=${p.toFixed(2)} vh=${vh} preso=${preso.matches} pos=${f ? getComputedStyle(f).position : "-"} curso=${c?.offsetHeight} palcoTop=${palco?.getBoundingClientRect().top.toFixed(0)} y=${scrollY} se=${document.scrollingElement?.tagName}`;
+      }
       el.style.setProperty("--nx", `${x.toFixed(1)}px`);
       el.style.setProperty("--ng", `${giro.toFixed(2)}deg`);
       el.style.setProperty("--no", String(p >= 0.985 ? 0 : 1));
