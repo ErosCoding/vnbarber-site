@@ -63,6 +63,7 @@ O que tem: agenda por barbeiro (sem choque de horário, barrado no próprio banc
 | `DATABASE_URL` | Postgres de verdade (Supabase, Neon...). Sem ela, modo demonstração. |
 | `MIGRAR_AO_INICIAR=1` | Cria as tabelas no primeiro acesso (ou rode as migrações de `drizzle/`). |
 | `SESSAO_SEGREDO` | Obrigatória com banco de verdade (32+ caracteres). |
+| `DONO_EMAIL`, `DONO_SENHA` | Criam a conta do dono no primeiro login do painel (senha com 8+ caracteres). Só funciona enquanto não existe nenhum usuário. |
 | `NEXT_PUBLIC_AGENDA_API=1` | Site e app passam a marcar direto no banco (sem ela, seguem com a agenda no aparelho + WhatsApp). |
 | `NEXT_PUBLIC_PIX=1` | Libera o Pix antecipado no agendamento. |
 | `ASAAS_API_KEY`, `ASAAS_AMBIENTE=producao`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_SINAL_PCT` | Cobranças, Plano Gold e webhook (`/api/asaas/webhook`). |
@@ -70,5 +71,13 @@ O que tem: agenda por barbeiro (sem choque de horário, barrado no próprio banc
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | WhatsApp oficial da Meta (envio e webhook `/api/whatsapp/webhook`). Sem elas, as mensagens ficam registradas como "não enviada". |
 | `ANTHROPIC_API_KEY` | Assistente com IA no WhatsApp (Claude Opus 5.6). |
 | `CRON_SECRET`, `RECOMPRA_AUTOMATICA=1` | Crons de lembrete e de recompra (`vercel.json`). |
+
+### Banco atual: schema `vnbarber` no Supabase
+
+Por enquanto as tabelas ficam no schema `vnbarber` de um projeto Supabase já existente, separadas do resto. O app entra com o papel `vnbarber_app`, que só enxerga esse schema (o `search_path` do papel já aponta para `vnbarber`). As chaves públicas do Supabase (`anon`, `authenticated`) não veem nada dele. Para migrar depois, basta `pg_dump -n vnbarber` e restaurar em outro Postgres.
+
+1. No SQL Editor do Supabase, defina a senha: `alter role vnbarber_app with password '...';`
+2. Em Connect, copie a string do **Transaction pooler** (porta 6543) e troque o usuário por `vnbarber_app.<ref-do-projeto>` e a senha pela do passo 1. Essa é a `DATABASE_URL`.
+3. Na Vercel, cadastre `DATABASE_URL`, `SESSAO_SEGREDO`, `DONO_EMAIL` e `DONO_SENHA` e faça um novo deploy.
 
 Testes: `npm test` (Vitest, com Postgres em memória). Plano de execução em `docs/superpowers/plans/`.

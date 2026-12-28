@@ -26,3 +26,15 @@ describe("login da equipe", () => {
     expect(ag[0].profissional.id).toBe(ale.id);
   });
 });
+
+describe("primeiro acesso do dono", () => {
+  it("cria o dono só com e-mail e senha iguais aos do ambiente, e uma vez só", async () => {
+    const { db } = await criarDbTeste();
+    const { primeiroAcesso } = await import("./equipe");
+    const env = { DONO_EMAIL: "Eros@Exemplo.com", DONO_SENHA: "senha-forte-1" };
+    expect(await primeiroAcesso(db, "eros@exemplo.com", "errada-errada", env)).toBeNull();
+    expect((await primeiroAcesso(db, " eros@exemplo.com ", "senha-forte-1", env))?.papel).toBe("dono");
+    expect(await primeiroAcesso(db, "eros@exemplo.com", "senha-forte-1", env)).toBeNull();
+    expect((await entrarEquipe(db, "eros@exemplo.com", "senha-forte-1"))?.papel).toBe("dono");
+  });
+});

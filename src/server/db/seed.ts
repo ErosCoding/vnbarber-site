@@ -10,7 +10,7 @@ export const idFixo = (grupo: number, n: number) => `00000000-0000-4000-8${Strin
 
 export type IdsVN = { barbeariaId: string; unidadeId: string };
 
-export async function seedVN(db: Db): Promise<IdsVN> {
+export async function seedVN(db: Db, opcoes: { donoDemo?: boolean } = { donoDemo: true }): Promise<IdsVN> {
   const ja = await db.query.barbearias.findFirst({ where: eq(s.barbearias.slug, "vn-barber") });
   if (ja) {
     const u = await db.query.unidades.findFirst({ where: eq(s.unidades.barbeariaId, ja.id) });
@@ -31,7 +31,7 @@ export async function seedVN(db: Db): Promise<IdsVN> {
   await db.insert(s.expedientes).values(exp);
   const cobre = sv.filter((x) => ["corte", "barba", "corte-barba"].includes(x.slug)).map((x) => x.id);
   await db.insert(s.planos).values({ id: idFixo(5, 1), barbeariaId: b.id, nome: "Plano Gold", precoCentavos: 14990, servicoIds: cobre, cotaMensal: null });
-  await db.insert(s.usuarios).values({ id: idFixo(6, 1), barbeariaId: b.id, email: "dono@vnbarber.demo", nome: "Dono da VN", senhaHash: await bcrypt.hash("vn-demo", 8), papel: "dono" });
+  if (opcoes.donoDemo) await db.insert(s.usuarios).values({ id: idFixo(6, 1), barbeariaId: b.id, email: "dono@vnbarber.demo", nome: "Dono da VN", senhaHash: await bcrypt.hash("vn-demo", 8), papel: "dono" });
   return { barbeariaId: b.id, unidadeId: u.id };
 }
 

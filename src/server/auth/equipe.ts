@@ -37,3 +37,18 @@ export async function criarUsuario(db: Db, p: { barbeariaId: string; email: stri
   const [u] = await db.insert(s.usuarios).values({ ...p, email: p.email.trim().toLowerCase(), senhaHash: await bcrypt.hash(p.senha, 10), profissionalId: p.profissionalId ?? null }).returning();
   return u;
 }
+
+// Primeiro acesso do dono num banco novo: DONO_EMAIL e DONO_SENHA no ambiente criam a conta no primeiro login.
+// Depois disso a senha fica no banco e as variáveis podem sair.
+export async function primeiroAcesso(db: Db, email: string, senha: string, env: Record<string, string | undefined> = process.env) {
+  const e = email.trim().toLowerCase();
+  const alvo = env.DONO_EMAIL?.trim().toLowerCase();
+  if (!alvo || !env.DONO_SENHA || env.DONO_SENHA.length < 8 || e !== alvo) return null;
+  const a = Buffer.from(senha), b = Buffer.from(env.DONO_SENHA);
+  if (a.length !== b.length || !(await import("node:crypto")).timingSafeEqual(a, b)) return null;
+  if (await db.query.usuarios.findFirst({ where: eq(s.usuarios.email, e) })) return null;
+  const barb = await db.query.barbearias.findFirst({ where: eq(s.barbearias.slug, env.BARBEARIA_SLUG || "vn-barber") });
+  if (!barb) return null;
+  await criarUsuario(db, { barbeariaId: barb.id, email: e, nome: "Dono", senha, papel: "dono" });
+  return entrarEquipe(db, e, senha);
+}

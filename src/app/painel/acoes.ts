@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/server/db";
-import { COOKIE_EQUIPE, entrarEquipe, filtroProfissional, tokenEquipe } from "@/server/auth/equipe";
+import { COOKIE_EQUIPE, entrarEquipe, filtroProfissional, primeiroAcesso, tokenEquipe } from "@/server/auth/equipe";
 import { exigirEquipe } from "@/server/painel/sessao";
 import { cancelarAgendamento, criarAgendamento, criarBloqueio, ErroAgenda, mudarStatus, remarcarAgendamento } from "@/server/agenda/agendamentos";
 import { STATUS_AGENDAMENTO, type StatusAgendamento } from "@/server/db/schema";
@@ -16,7 +16,7 @@ const volta = (url: string, erro?: string) => redirect(erro ? `${url}${url.inclu
 
 export async function entrar(_: unknown, f: FormData) {
   const db = await getDb();
-  const s = await entrarEquipe(db, txt(f, "email"), txt(f, "senha"));
+  const s = (await entrarEquipe(db, txt(f, "email"), txt(f, "senha"))) ?? (await primeiroAcesso(db, txt(f, "email"), String(f.get("senha") ?? "")));
   if (!s) return { erro: "E-mail ou senha errados." };
   (await cookies()).set(COOKIE_EQUIPE, await tokenEquipe(s), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/painel", maxAge: 30 * 86400 });
   redirect("/painel");
