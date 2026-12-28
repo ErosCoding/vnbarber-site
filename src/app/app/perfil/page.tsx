@@ -15,16 +15,16 @@ export default function Perfil() {
   useEffect(() => { setNome(perfil.nome); setTel(perfil.telefone); }, [perfil.nome, perfil.telefone]);
   const r = lista ? resumo(lista) : null;
 
-  const campo: React.CSSProperties = { minHeight: 52, borderRadius: 14, border: "1px solid #3a3a3a", background: "#0e0e0e", color: "var(--ink)", padding: "0 16px", fontSize: 16, width: "100%" };
+  const campo: React.CSSProperties = { minHeight: 52, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16, width: "100%" };
 
   return (
     <div className="app-pad app-stagger" style={{ display: "grid", gap: 16, alignContent: "start" }}>
       <h1 className="display app-h1" style={{ paddingTop: "env(safe-area-inset-top)" }}>Perfil</h1>
 
       <div className="app-card" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, textAlign: "center" }}>
-        <div><p className="display" style={{ fontSize: 30, margin: 0 }}>{r?.passados.length ?? 0}</p><p style={{ margin: 0, fontSize: 12, color: "var(--mute)" }}>visitas</p></div>
-        <div><p className="display" style={{ fontSize: 30, margin: 0 }}>{r?.intervalo ?? "—"}</p><p style={{ margin: 0, fontSize: 12, color: "var(--mute)" }}>dias entre cortes</p></div>
-        <div><p className="display" style={{ fontSize: 30, margin: 0, color: "var(--y)" }}>{brl(r?.gasto ?? 0)}</p><p style={{ margin: 0, fontSize: 12, color: "var(--mute)" }}>investido no visual</p></div>
+        <div><p className="display" style={{ fontSize: 30, margin: 0 }}>{r?.passados.length ?? 0}</p><p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>visitas</p></div>
+        <div><p className="display" style={{ fontSize: 30, margin: 0 }}>{r?.intervalo ?? "—"}</p><p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>dias entre cortes</p></div>
+        <div><p className="display" style={{ fontSize: 30, margin: 0 }}>{brl(r?.gasto ?? 0)}</p><p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>investido no visual</p></div>
       </div>
 
       <form className="app-card" style={{ display: "grid", gap: 10 }} onSubmit={(e) => { e.preventDefault(); salvarPerfil({ nome: nome.trim(), telefone: tel.trim() }); setOk(true); setTimeout(() => setOk(false), 1800); }}>
@@ -33,7 +33,7 @@ export default function Perfil() {
         <label htmlFor="pf-tel" style={{ fontWeight: 600 }}>WhatsApp</label>
         <input id="pf-tel" type="tel" inputMode="tel" autoComplete="tel" placeholder="(31) 9 0000-0000" value={tel} onChange={(e) => setTel(e.target.value)} style={campo} />
         <button className="btn btn-y" style={{ marginTop: 6 }}>{ok ? "Salvo ✓" : "Salvar"}</button>
-        <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>Fica salvo só neste aparelho.</p>
+        <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>Fica salvo só neste aparelho.</p>
       </form>
 
       <div className="app-card" style={{ display: "grid", gap: 10 }}>

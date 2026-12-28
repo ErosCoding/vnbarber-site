@@ -7,7 +7,7 @@ import { brl } from "@/data/vn";
 import { perfil, quandoTexto } from "@/lib/agenda";
 import { type Meus, apiCancelar, apiEntrar, apiMeus, apiPedirCodigo, apiSair } from "@/lib/api";
 
-const campo = { minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 } as const;
+const campo = { minHeight: 54, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16 } as const;
 const STATUS: Record<string, string> = { agendado: "Marcado", confirmado: "Confirmado", chegou: "Na barbearia", concluido: "Feito", faltou: "Faltou", cancelado: "Cancelado" };
 
 export default function HorariosConta() {
@@ -29,13 +29,13 @@ export default function HorariosConta() {
     <div className="app-pad" style={{ display: "grid", gap: 16, alignContent: "start" }}>
       <h1 className="display app-h1" style={{ paddingTop: "env(safe-area-inset-top)" }}>Meus horários</h1>
       <div className="app-card" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, textAlign: "center" }}>
-        <div><strong className="display" style={{ fontSize: 26, display: "block" }}>{dados.ficha.visitas}</strong><span style={{ fontSize: 13, color: "var(--mute)" }}>visitas</span></div>
-        <div><strong className="display" style={{ fontSize: 26, display: "block" }}>{dados.ficha.intervaloMedioDias ? `${dados.ficha.intervaloMedioDias}d` : "-"}</strong><span style={{ fontSize: 13, color: "var(--mute)" }}>entre cortes</span></div>
-        <div><strong className="display" style={{ fontSize: 26, display: "block", color: "var(--y)" }}>{brl(dados.ficha.gastoCentavos / 100)}</strong><span style={{ fontSize: 13, color: "var(--mute)" }}>na VN</span></div>
+        <div><strong className="display" style={{ fontSize: 26, display: "block" }}>{dados.ficha.visitas}</strong><span style={{ fontSize: 14, color: "var(--mute)" }}>visitas</span></div>
+        <div><strong className="display" style={{ fontSize: 26, display: "block" }}>{dados.ficha.intervaloMedioDias ? `${dados.ficha.intervaloMedioDias}d` : "-"}</strong><span style={{ fontSize: 14, color: "var(--mute)" }}>entre cortes</span></div>
+        <div><strong className="display" style={{ fontSize: 26, display: "block" }}>{brl(dados.ficha.gastoCentavos / 100)}</strong><span style={{ fontSize: 14, color: "var(--mute)" }}>na VN</span></div>
       </div>
       <div role="tablist" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 16, padding: 4 }}>
         {(["proximos", "anteriores"] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)} style={{ minHeight: 44, borderRadius: 12, border: 0, fontWeight: 700, background: aba === k ? "var(--y)" : "transparent", color: aba === k ? "#0b0b0b" : "var(--mute)", transition: "all .25s" }}>
+          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)} style={{ minHeight: 44, borderRadius: 12, border: 0, fontWeight: 700, background: aba === k ? "var(--tinta)" : "transparent", color: aba === k ? "var(--acao-texto)" : "var(--tinta-2)", transition: "all .25s" }}>
             {k === "proximos" ? "Próximos" : "Anteriores"}
           </button>
         ))}
@@ -55,7 +55,7 @@ export default function HorariosConta() {
                 <p style={{ margin: "4px 0 0" }}>{a.servicos.map((s) => s.nome).join(" + ")}</p>
                 <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>Com {a.barbeiro} · {brl(a.total / 100)}</p>
               </div>
-              <span style={{ alignSelf: "flex-start", fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "#1e1804", color: "var(--y)", whiteSpace: "nowrap" }}>{STATUS[a.status] ?? a.status}</span>
+              <span style={{ alignSelf: "flex-start", fontSize: 14, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "var(--marca-suave)", color: "var(--tinta)", whiteSpace: "nowrap" }}>{STATUS[a.status] ?? a.status}</span>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
               {aba === "proximos"
@@ -70,7 +70,7 @@ export default function HorariosConta() {
       {cancelando && (
         <div role="dialog" aria-modal="true" aria-label="Cancelar horário" style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={() => setCancelando(null)} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.7)" }} />
-          <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "#111", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 20px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .4s cubic-bezier(.16,1,.3,1)", display: "grid", gap: 12 }}>
+          <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "var(--superficie)", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 20px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .4s cubic-bezier(.16,1,.3,1)", display: "grid", gap: 12 }}>
             <p className="display" style={{ fontSize: 28, margin: 0 }}>Cancelar este horário?</p>
             <p style={{ margin: 0, color: "var(--mute)" }}>{cancelando.servicos.map((s) => s.nome).join(" + ")}, {quandoTexto(new Date(cancelando.inicio))}. A vaga fica livre para outra pessoa.</p>
             <button className="btn btn-y" onClick={() => apiCancelar(cancelando.id).then(() => { setCancelando(null); carregar(); })}>Cancelar horário</button>

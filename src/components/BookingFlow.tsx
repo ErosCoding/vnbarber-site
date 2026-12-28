@@ -19,15 +19,17 @@ export function baixarIcs(a: Agendamento) {
 
 type Props = {
   servico?: string;
+  servicos?: string[];
   barbeiro?: string;
   origem: "site" | "app";
   onClose?: () => void;
   fecharRef?: React.Ref<HTMLButtonElement>;
 };
 
-export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fecharRef }: Props) {
-  const [passo, setPasso] = useState(servico ? (b0 ? 2 : 1) : 0);
-  const [sel, setSel] = useState<string[]>(servico ? [servico] : []);
+export default function BookingFlow({ servico, servicos, barbeiro: b0, origem, onClose, fecharRef }: Props) {
+  const ini = servicos?.length ? servicos : servico ? [servico] : [];
+  const [passo, setPasso] = useState(ini.length ? (b0 ? 2 : 1) : b0 ? 0 : 0);
+  const [sel, setSel] = useState<string[]>(ini);
   const [barbeiro, setBarbeiro] = useState<string | null>(b0 ?? null);
   const [dia, setDia] = useState(0);
   const [hora, setHora] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
         <Topo titulo="Quase lá" sub="Último passo" onClose={onClose} fecharRef={fecharRef} progresso={4} />
         <div style={{ overflowY: "auto", padding: 20, display: "grid", gap: 16, animation: "stepIn .35s cubic-bezier(.16,1,.3,1)" }}>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-            <span aria-hidden style={{ flex: "none", width: 56, height: 56, borderRadius: 99, background: "#25d366", display: "grid", placeItems: "center", color: "#0b0b0b", fontSize: 28, fontWeight: 800, animation: "pop .5s cubic-bezier(.34,1.56,.64,1)" }}>✓</span>
+            <span aria-hidden style={{ flex: "none", width: 56, height: 56, borderRadius: 99, background: "var(--ok)", display: "grid", placeItems: "center", color: "#fff", fontSize: 28, fontWeight: 800, animation: "pop .5s cubic-bezier(.34,1.56,.64,1)" }}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
             <p style={{ margin: 0 }}>{API_LIGADA ? "Horário confirmado! A confirmação chega no seu WhatsApp." : "Seu pedido ficou salvo. Envie a mensagem no WhatsApp para a barbearia confirmar o horário."}</p>
           </div>
           <div style={{ background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 18, padding: 18 }}>
@@ -136,11 +138,11 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
               const on = sel.includes(s.id);
               return (
                 <button key={s.id} type="button" aria-pressed={on} onClick={() => setSel(on ? sel.filter((x) => x !== s.id) : [...sel, s.id])}
-                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, textAlign: "left", minHeight: 62, padding: "12px 16px", borderRadius: 16, border: on ? "1.5px solid var(--y)" : "1px solid var(--line)", background: on ? "#1e1804" : "var(--bg2)", color: "var(--ink)", transition: "all .2s" }}>
-                  <span><strong style={{ display: "block" }}>{s.nome}</strong><span style={{ fontSize: 13, color: "var(--mute)" }}>{s.min} min</span></span>
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, textAlign: "left", minHeight: 62, padding: "12px 16px", borderRadius: 16, border: on ? "2px solid var(--tinta)" : "1px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", transition: "all .2s" }}>
+                  <span><strong style={{ display: "block" }}>{s.nome}</strong><span style={{ fontSize: 15, color: "var(--mute)" }}>{s.min} min</span></span>
                   <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <span style={{ fontWeight: 700, color: "var(--y)", whiteSpace: "nowrap" }}>{s.aPartir ? "a partir de " : ""}{brl(s.preco)}</span>
-                    <span aria-hidden style={{ width: 24, height: 24, borderRadius: 99, border: "2px solid var(--y)", background: on ? "var(--y)" : "transparent", display: "grid", placeItems: "center", color: "#0b0b0b", fontSize: 14, fontWeight: 800 }}>{on ? "✓" : ""}</span>
+                    <span style={{ fontWeight: 750, whiteSpace: "nowrap" }}>{s.aPartir ? "a partir de " : ""}{brl(s.preco)}</span>
+                    <span aria-hidden style={{ width: 24, height: 24, borderRadius: 99, border: "1.5px solid var(--linha-forte)", background: on ? "var(--tinta)" : "transparent", display: "grid", placeItems: "center", color: "var(--acao-texto)", fontSize: 14, fontWeight: 800 }}>{on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}</span>
                   </span>
                 </button>
               );
@@ -154,12 +156,12 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
               const on = barbeiro === x.id;
               return (
                 <button key={x.id} type="button" onClick={() => setBarbeiro(x.id)}
-                  style={{ minHeight: 130, borderRadius: 18, border: on ? "2px solid var(--y)" : "1px solid var(--line)", background: on ? "#1e1804" : "var(--bg2)", color: "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, transition: "all .2s" }}>
+                  style={{ minHeight: 130, borderRadius: 18, border: on ? "2px solid var(--tinta)" : "1px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, transition: "all .2s" }}>
                   {"foto" in x ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={x.foto} alt="" width={64} height={64} style={{ width: 64, height: 64, borderRadius: 99, objectFit: "cover", objectPosition: "50% 20%", outline: on ? "3px solid var(--y)" : "none", outlineOffset: 2 }} />
+                    <img src={x.foto} alt="" width={64} height={64} style={{ width: 64, height: 64, borderRadius: 99, objectFit: "cover", objectPosition: "50% 20%", outline: on ? "3px solid var(--tinta)" : "none", outlineOffset: 2 }} />
                   ) : (
-                    <span className="display" style={{ width: 64, height: 64, borderRadius: 99, display: "grid", placeItems: "center", fontSize: 28, background: on ? "var(--y)" : "#e9e4d8", color: "#0b0b0b" }}>?</span>
+                    <span className="display" style={{ width: 64, height: 64, borderRadius: 99, display: "grid", placeItems: "center", fontSize: 28, background: on ? "var(--marca)" : "var(--rebaixo)", color: "var(--tinta)" }}>?</span>
                   )}
                   <strong>{x.nome}</strong>
                 </button>
@@ -175,8 +177,8 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
                 const on = i === dia;
                 return (
                   <button key={x.toDateString()} type="button" onClick={() => { setDia(i); setHora(null); }}
-                    style={{ minHeight: 68, borderRadius: 14, border: 0, background: on ? "var(--y)" : "var(--bg2)", color: on ? "#0b0b0b" : "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transition: "all .2s" }}>
-                    <span style={{ fontSize: 12 }}>{SEM[x.getDay()]}</span>
+                    style={{ minHeight: 68, borderRadius: 14, border: on ? 0 : "1px solid var(--linha)", background: on ? "var(--tinta)" : "var(--papel)", color: on ? "var(--acao-texto)" : "var(--ink)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transition: "all .2s" }}>
+                    <span style={{ fontSize: 14 }}>{SEM[x.getDay()]}</span>
                     <strong style={{ fontSize: 19 }}>{x.getDate()}</strong>
                   </button>
                 );
@@ -187,11 +189,11 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
                 const on = hora === h;
                 return (
                   <button key={h} type="button" onClick={() => setHora(h)}
-                    style={{ minHeight: 46, borderRadius: 12, fontWeight: 600, border: on ? "0" : "1px solid var(--line)", background: on ? "var(--y)" : "var(--bg2)", color: on ? "#0b0b0b" : "var(--ink)", transition: "all .2s" }}>{h}</button>
+                    style={{ borderRadius: 12, fontWeight: 650, border: on ? "0" : "1px solid var(--linha-forte)", background: on ? "var(--tinta)" : "var(--papel)", color: on ? "var(--acao-texto)" : "var(--ink)", minHeight: 48, transition: "all .2s" }}>{h}</button>
                 );
               })}
             </div>
-            {erro && passo === 2 && <p role="alert" style={{ color: "#ffb4a8" }}>{erro}</p>}
+            {erro && passo === 2 && <p role="alert" style={{ color: "var(--erro)", fontWeight: 600 }}>{erro}</p>}
             {API_LIGADA && horasApi === null && <p style={{ color: "var(--mute)" }}>Buscando horários livres...</p>}
             {d && horas.length === 0 && (!API_LIGADA || horasApi !== null) && <p style={{ color: "var(--mute)" }}>Não há horários livres nesse dia. Escolha outro.</p>}
           </div>
@@ -202,16 +204,16 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
             <div style={{ background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 18, padding: 18 }}>
               <p style={{ margin: 0, fontWeight: 700 }}>{escolhidos.map((s) => s.nome).join(" + ")}</p>
               <p style={{ margin: "4px 0 0", color: "var(--mute)" }}>Com {barbeiro && nomeBarbeiro(barbeiro)} · {inicio && quandoTexto(inicio)}</p>
-              <p className="display" style={{ margin: "10px 0 0", fontSize: 30, color: "var(--y)" }}>{brl(total)}</p>
+              <p className="display" style={{ margin: "10px 0 0", fontSize: 27 }}>{brl(total)}</p>
             </div>
             <label htmlFor="bk-nome" style={{ fontWeight: 600 }}>Seu nome</label>
             <input id="bk-nome" autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como podemos te chamar?"
-              style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+              style={{ minHeight: 54, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
             {API_LIGADA && (
               <>
                 <label htmlFor="bk-tel" style={{ fontWeight: 600 }}>WhatsApp</label>
                 <input id="bk-tel" type="tel" inputMode="tel" autoComplete="tel-national" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(31) 99999-9999"
-                  style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+                  style={{ minHeight: 54, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
               </>
             )}
             <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
@@ -225,27 +227,27 @@ export default function BookingFlow({ servico, barbeiro: b0, origem, onClose, fe
               <>
                 <label htmlFor="bk-cpf" style={{ fontWeight: 600 }}>CPF (o Asaas pede para gerar o Pix)</label>
                 <input id="bk-cpf" inputMode="numeric" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00"
-                  style={{ minHeight: 54, borderRadius: 14, border: "1px solid #3a3a3a", background: "var(--bg2)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
+                  style={{ minHeight: 54, borderRadius: 14, border: "1.5px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", padding: "0 16px", fontSize: 16 }} />
               </>
             )}
-            {erro && <p role="alert" style={{ color: "#ffb4a8", margin: 0 }}>{erro}</p>}
+            {erro && <p role="alert" style={{ color: "var(--erro)", margin: 0, fontWeight: 600 }}>{erro}</p>}
           </div>
         )}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", borderTop: "1px solid var(--line)", background: "#111" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", borderTop: "1px solid var(--line)", background: "var(--papel)", borderRadius: "0 0 28px 28px" }}>
         {passo > 0 ? (
           <button type="button" onClick={() => setPasso(passo - 1)} style={{ minHeight: 52, padding: "0 18px", borderRadius: 14, border: "1px solid var(--line)", background: "transparent", color: "var(--ink)", fontWeight: 600 }}>Voltar</button>
         ) : (
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, color: "var(--mute)" }}>{escolhidos.length} serviço{escolhidos.length === 1 ? "" : "s"} · {minutos} min</div>
+            <div style={{ fontSize: 14, color: "var(--mute)" }}>{escolhidos.length} serviço{escolhidos.length === 1 ? "" : "s"} · {minutos} min</div>
             <div className="display" style={{ fontSize: 22 }}>{brl(total)}</div>
           </div>
         )}
         {passo < 3 ? (
-          <button type="button" disabled={!pode} onClick={() => setPasso(passo + 1)} className="btn btn-y" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35, borderRadius: 14 }}>Continuar</button>
+          <button type="button" disabled={!pode} onClick={() => setPasso(passo + 1)} className="btn btn-acao" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35 }}>Continuar</button>
         ) : (
-          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-y" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35, borderRadius: 14 }}>{enviando ? "Confirmando..." : "Confirmar horário"}</button>
+          <button type="button" disabled={!pode} onClick={confirmar} className="btn btn-acao" style={{ marginLeft: "auto", opacity: pode ? 1 : 0.35 }}>{enviando ? "Confirmando..." : "Confirmar horário"}</button>
         )}
       </div>
     </div>
@@ -257,14 +259,14 @@ function Topo({ titulo, sub, onClose, fecharRef, progresso }: { titulo: string; 
     <div style={{ padding: "18px 20px 12px", borderBottom: "1px solid var(--line)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <p style={{ margin: 0, fontSize: 13, color: "var(--mute)" }}>{sub}</p>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>{sub}</p>
           <p className="display" style={{ margin: 0, fontSize: 28 }}>{titulo}</p>
         </div>
-        {onClose && <button ref={fecharRef} type="button" aria-label="Fechar" onClick={onClose} style={{ width: 44, height: 44, borderRadius: 14, border: "1px solid var(--line)", background: "var(--bg2)", color: "var(--ink)", fontSize: 22 }}>×</button>}
+        {onClose && <button ref={fecharRef} type="button" aria-label="Fechar" onClick={onClose} style={{ width: 44, height: 44, borderRadius: 14, border: "1px solid var(--line)", background: "var(--papel)", color: "var(--ink)", display: "grid", placeItems: "center" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg></button>}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 6, marginTop: 12 }}>
         {PASSOS.map((p, i) => (
-          <span key={p} style={{ height: 4, borderRadius: 4, background: i <= progresso ? "var(--y)" : "#2a2a2a", transition: "background .4s" }} />
+          <span key={p} style={{ height: 4, borderRadius: 4, background: i <= progresso ? "var(--tinta)" : "var(--rebaixo)", transition: "background .4s" }} />
         ))}
       </div>
     </div>
@@ -274,10 +276,10 @@ function Topo({ titulo, sub, onClose, fecharRef, progresso }: { titulo: string; 
 function Opcao({ on, onClick, titulo, sub, tag, disabled }: { on: boolean; onClick?: () => void; titulo: string; sub: string; tag?: string; disabled?: boolean }) {
   return (
     <button type="button" role="radio" aria-checked={on} disabled={disabled} onClick={onClick}
-      style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left", padding: "14px 16px", borderRadius: 16, border: on ? "1.5px solid var(--y)" : "1px solid var(--line)", background: on ? "#1e1804" : "var(--bg2)", color: "var(--ink)", opacity: disabled ? 0.55 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>
-      <span aria-hidden style={{ flex: "none", width: 22, height: 22, borderRadius: 99, border: "2px solid var(--y)", display: "grid", placeItems: "center" }}>{on && <span style={{ width: 10, height: 10, borderRadius: 99, background: "var(--y)" }} />}</span>
-      <span style={{ flex: 1 }}><strong style={{ display: "block" }}>{titulo}</strong><span style={{ fontSize: 13, color: "var(--mute)" }}>{sub}</span></span>
-      {tag && <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "#2a2a2a", color: "var(--mute)" }}>{tag}</span>}
+      style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left", padding: "14px 16px", borderRadius: 16, border: on ? "2px solid var(--tinta)" : "1px solid var(--linha-forte)", background: "var(--papel)", color: "var(--ink)", opacity: disabled ? 0.55 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>
+      <span aria-hidden style={{ flex: "none", width: 22, height: 22, borderRadius: 99, border: "2px solid var(--tinta)", display: "grid", placeItems: "center" }}>{on && <span style={{ width: 10, height: 10, borderRadius: 99, background: "var(--tinta)" }} />}</span>
+      <span style={{ flex: 1 }}><strong style={{ display: "block" }}>{titulo}</strong><span style={{ fontSize: 15, color: "var(--mute)" }}>{sub}</span></span>
+      {tag && <span style={{ fontSize: 14, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "var(--rebaixo)", color: "var(--tinta-2)" }}>{tag}</span>}
     </button>
   );
 }

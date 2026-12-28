@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Archivo, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { VN, SERVICOS, FAQ } from "@/data/vn";
 
-const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Título: Archivo (grotesca firme de placa de comércio, com eixo de largura). Texto: Source Sans 3 (humanista, lê bem em qualquer idade).
+const titulo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-titulo", display: "swap" });
+const texto = Source_Sans_3({ subsets: ["latin"], variable: "--font-texto", display: "swap" });
 
 import { SITE } from "@/lib/site";
 const local = `${VN.endereco.bairro}, ${VN.endereco.cidade}`;
@@ -22,10 +23,10 @@ export const metadata: Metadata = {
     images: [{ url: "/images/fachada-1.webp", width: 1260, height: 945, alt: "Fachada da VN Barber na Av. Abílio Machado" }],
   },
   icons: { icon: "/images/logo-simbolo.webp", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "VN Barber", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "VN Barber", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0b", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#eceae4", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -76,7 +77,7 @@ const REVEAL = `(function(){var d=document.documentElement;if(!("IntersectionObs
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${anton.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: PWA + REVEAL }} />
         {children}

@@ -13,7 +13,7 @@ export default function Carousel() {
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let x = 0, last = performance.now(), raf = 0, paused = false, drag = false, startX = 0, startPos = 0;
-    const speed = 42; // px por segundo
+    const speed = 30; // px por segundo
     const half = () => el.scrollWidth / 2;
     const wrap = () => { const h = half(); if (h > 0) { while (x <= -h) x += h; while (x > 0) x -= h; } };
     const tick = (t: number) => {
@@ -39,7 +39,7 @@ export default function Carousel() {
     <div className="carousel" aria-label="Fotos de cortes e da barbearia">
       <div ref={track} className="carousel__track">
         {fotos.map((f, i) => (
-          <figure key={i} aria-hidden={i >= GALERIA.length} style={{ aspectRatio: `${f.w} / ${f.h}` }}>
+          <figure key={i} className="foto" aria-hidden={i >= GALERIA.length} style={{ aspectRatio: `${f.w} / ${f.h}` }}>
             <Image src={f.src} alt={i >= GALERIA.length ? "" : f.alt} width={f.w} height={f.h} sizes="(max-width: 700px) 70vw, 460px" draggable={false} />
           </figure>
         ))}

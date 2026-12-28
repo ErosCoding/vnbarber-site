@@ -1,4 +1,6 @@
 /* Painel da equipe: mesmo preto e amarelo do site, mais denso e calmo. A agenda é a peça principal. */
+/* Cores do painel isoladas do site (o site mudou para o visual claro; o painel ganha o estilo próprio depois). */
+.p-shell { --bg: #0b0b0b; --bg2: #141414; --line: #262626; --ink: #f5f2ea; --mute: #b3ada1; --y: #ffc800; --font-anton: var(--font-titulo); color: var(--ink); font-family: var(--font-texto), system-ui, sans-serif; }
 .p-shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100dvh; background: var(--bg); }
 .p-rail { position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
 .p-marca { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; }

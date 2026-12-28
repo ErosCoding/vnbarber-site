@@ -64,14 +64,14 @@ function InstallHelp({ ios, onClose }: { ios: boolean; onClose: () => void }) {
     : ["Abra o menu do navegador, os três pontinhos no canto.", "Toque em Instalar app ou Adicionar à tela inicial.", "Confirme. O ícone da VN aparece junto dos seus apps."];
   return (
     <div role="dialog" aria-modal="true" aria-label="Como instalar o app" style={{ position: "fixed", inset: 0, zIndex: 120, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.72)", backdropFilter: "blur(6px)", animation: "fadeIn .3s ease" }} />
-      <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "#111", color: "var(--ink)", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 22px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .45s cubic-bezier(.16,1,.3,1)" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgb(23 21 15 / .55)", animation: "fadeIn .3s ease" }} />
+      <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "var(--superficie)", color: "var(--ink)", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 22px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .45s cubic-bezier(.16,1,.3,1)" }}>
         <p className="display" style={{ fontSize: 30, margin: "0 0 6px" }}>Fixe a VN na tela</p>
         <p style={{ color: "var(--mute)", margin: "0 0 18px" }}>Sem loja de apps e sem ocupar espaço. Leva 10 segundos.</p>
         <ol style={{ listStyle: "none", padding: 0, margin: "0 0 20px", display: "grid", gap: 12 }}>
           {passos.map((p, i) => (
             <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-              <span className="display" style={{ flex: "none", width: 34, height: 34, borderRadius: 99, background: "var(--y)", color: "#0b0b0b", display: "grid", placeItems: "center", fontSize: 18 }}>{i + 1}</span>
+              <span className="display" style={{ flex: "none", width: 34, height: 34, borderRadius: 99, background: "var(--tinta)", color: "var(--acao-texto)", display: "grid", placeItems: "center", fontSize: 18 }}>{i + 1}</span>
               <span style={{ paddingTop: 5 }}>{p}</span>
             </li>
           ))}

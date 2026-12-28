@@ -26,7 +26,7 @@ function HorariosLocal() {
       <h1 className="display app-h1" style={{ paddingTop: "env(safe-area-inset-top)" }}>Meus horários</h1>
       <div role="tablist" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 16, padding: 4 }}>
         {(["proximos", "anteriores"] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)} style={{ minHeight: 44, borderRadius: 12, border: 0, fontWeight: 700, background: aba === k ? "var(--y)" : "transparent", color: aba === k ? "#0b0b0b" : "var(--mute)", transition: "all .25s" }}>
+          <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)} style={{ minHeight: 44, borderRadius: 12, border: 0, fontWeight: 700, background: aba === k ? "var(--tinta)" : "transparent", color: aba === k ? "var(--acao-texto)" : "var(--tinta-2)", transition: "all .25s" }}>
             {k === "proximos" ? "Próximos" : "Anteriores"}
           </button>
         ))}
@@ -55,7 +55,7 @@ function HorariosLocal() {
                 <p style={{ margin: "4px 0 0" }}>{nomeServicos(a.servicos)}</p>
                 <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>Com {nomeBarbeiro(a.barbeiro)} · {brl(a.total)}</p>
               </div>
-              {aba === "proximos" && <span style={{ alignSelf: "flex-start", fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "#1e1804", color: "var(--y)", whiteSpace: "nowrap" }}>A confirmar</span>}
+              {aba === "proximos" && <span style={{ alignSelf: "flex-start", fontSize: 14, fontWeight: 700, padding: "4px 10px", borderRadius: 99, background: "var(--marca-suave)", color: "var(--tinta)", whiteSpace: "nowrap" }}>A confirmar</span>}
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
               {aba === "proximos" ? (
@@ -74,7 +74,7 @@ function HorariosLocal() {
       {cancelando && (
         <div role="dialog" aria-modal="true" aria-label="Cancelar horário" style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={() => setCancelando(null)} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.7)", animation: "fadeIn .25s" }} />
-          <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "#111", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 20px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .4s cubic-bezier(.16,1,.3,1)", display: "grid", gap: 12 }}>
+          <div style={{ position: "relative", width: "100%", maxWidth: 480, background: "var(--superficie)", border: "1px solid var(--line)", borderRadius: "28px 28px 0 0", padding: "24px 20px calc(24px + env(safe-area-inset-bottom))", animation: "sheetIn .4s cubic-bezier(.16,1,.3,1)", display: "grid", gap: 12 }}>
             <p className="display" style={{ fontSize: 28, margin: 0 }}>Cancelar este horário?</p>
             <p style={{ margin: 0, color: "var(--mute)" }}>{nomeServicos(cancelando.servicos)}, {quandoTexto(new Date(cancelando.inicio))}. Avise a barbearia pelo WhatsApp para liberar a vaga.</p>
             <a className="btn btn-wa" href={linkWhats(mensagemCancelar(cancelando))} target="_blank" rel="noopener noreferrer" onClick={() => { cancelar(cancelando.id); setCancelando(null); }}>Cancelar e avisar no WhatsApp</a>

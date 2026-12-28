@@ -19,7 +19,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-stage">
       <aside className="app-side" aria-hidden>
         <Image src="/images/logo-simbolo.webp" alt="" width={72} height={72} style={{ borderRadius: 99 }} />
-        <p className="display" style={{ fontSize: 56, margin: "18px 0 10px" }}>O app da<br /><span style={{ color: "var(--y)" }}>VN Barber</span></p>
+        <p className="display" style={{ fontSize: 52, margin: "18px 0 10px" }}>O app da VN Barber.</p>
         <p style={{ color: "var(--mute)", maxWidth: 34 + "ch", margin: 0 }}>Abra este endereço no celular e fixe na tela inicial. Funciona como app, sem loja e sem ocupar espaço.</p>
         <p style={{ marginTop: 18, fontWeight: 700 }}>{VN.endereco.rua} · {VN.endereco.bairro}</p>
       </aside>
