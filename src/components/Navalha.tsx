@@ -86,7 +86,9 @@ export default function CenaNavalha({ children }: { children: React.ReactNode })
       let p: number;
       if (preso.matches && palco) {
         const r = palco.getBoundingClientRect();
-        p = lim(-r.top / (vh * 0.7));
+        const fixo = palco.querySelector<HTMLElement>(".palco__fixo");
+        const topo = fixo ? parseFloat(getComputedStyle(fixo).top) || 0 : 0;
+        p = lim((topo - r.top) / (vh * 0.7));
       } else {
         const r = el.getBoundingClientRect();
         p = lim((vh * 0.74 - r.top) / (vh * 0.56));
@@ -94,11 +96,6 @@ export default function CenaNavalha({ children }: { children: React.ReactNode })
       const x = Math.sin(p * Math.PI * 4) * 14;
       const giro = -4 + Math.sin(p * Math.PI * 2) * 5;
       el.style.setProperty("--p", p.toFixed(4));
-      if (location.search.includes("depurar")) {
-        const f = palco?.querySelector<HTMLElement>(".palco__fixo");
-        const c = palco?.querySelector<HTMLElement>(".palco__curso");
-        document.title = `p=${p.toFixed(2)} vh=${vh} preso=${preso.matches} pos=${f ? getComputedStyle(f).position : "-"} curso=${c?.offsetHeight} palcoTop=${palco?.getBoundingClientRect().top.toFixed(0)} y=${scrollY} se=${document.scrollingElement?.tagName}`;
-      }
       el.style.setProperty("--nx", `${x.toFixed(1)}px`);
       el.style.setProperty("--ng", `${giro.toFixed(2)}deg`);
       el.style.setProperty("--no", String(p >= 0.985 ? 0 : 1));
